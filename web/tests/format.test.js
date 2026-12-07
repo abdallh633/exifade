@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateText, formatValue, truncate } from '../src/core/format.js';
+import { formatDateText, formatValue, toDms, truncate, withUnit } from '../src/core/format.js';
 
 describe('formatValue', () => {
   it.each([
@@ -44,5 +44,35 @@ describe('formatValue', () => {
   it('handles deeply nested values without blowing up', () => {
     const deep = { a: { b: { c: { d: { e: 1 } } } } };
     expect(formatValue(deep)).toBe('a: b: c: …');
+  });
+});
+
+describe('withUnit', () => {
+  it.each([
+    ['GPSAltitude', '35', '35 m'],
+    ['gpsaltitude', '35.5', '35.5 m'],
+    ['GPSAltitude', '-12', '-12 m'],
+    ['GPSImgDirection', '120', '120°'],
+    ['FocalLength', '50', '50 mm'],
+    ['GPSAltitude', '35 m', '35 m'], // already has a unit
+    ['GPSAltitude', 'unknown', 'unknown'],
+    ['GPSAltitude', '', ''],
+    ['Make', '35', '35'], // no unit for this key
+  ])('withUnit(%j, %j) → %j', (key, display, out) => {
+    expect(withUnit(key, display)).toBe(out);
+  });
+});
+
+describe('toDms', () => {
+  it.each([
+    [48.8584, 'lat', '48° 51′ 30.24″ N'],
+    [2.2945, 'lon', '2° 17′ 40.2″ E'],
+    [-33.8568, 'lat', '33° 51′ 24.48″ S'],
+    [-151.2153, 'lon', '151° 12′ 55.08″ W'],
+    [0, 'lat', '0° 0′ 0″ N'],
+    [10.9999999, 'lat', '11° 0′ 0″ N'], // rounding never gives 60″
+    [Number.NaN, 'lat', ''],
+  ])('toDms(%j, %j) → %j', (value, axis, out) => {
+    expect(toDms(value, axis)).toBe(out);
   });
 });

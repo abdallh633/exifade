@@ -1,121 +1,108 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import rules from '../../shared/rules.json';
-import { assessRisk } from '../src/core/risk.js';
-import { readMetadata } from '../src/core/reader.js';
-import { extensionMismatch, formatSize, renderFileCard } from '../src/ui/fileList.js';
-import { loadFixture } from './fixtures.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createFileList } from '../src/ui/fileList.js';
+import { createSummaryBar, summarize, summaryText } from '../src/ui/summaryBar.js';
+import { resetMapConsent } from '../src/ui/map.js';
+import { analyse, fakeLeaflet, fixtureCard, flush, installUrlSpies } from './uiHelpers.js';
 
-async function card(name) {
-  const bytes = loadFixture(name);
-  const result = await readMetadata(bytes);
-  const report = assessRisk(result, rules);
-  return renderFileCard({ name, size: bytes.length, result, report, categories: rules.categories });
+let spies;
+beforeEach(() => {
+  spies = installUrlSpies();
+  resetMapConsent();
+});
+afterEach(() => document.body.replaceChildren());
+
+/** A list + summary bar wired together like main.js does. */
+function page() {
+  const summary = createSummaryBar({ onClearAll: () => list.clear() });
+  const list = createFileList({ onChange: (cards) => summary.update(cards) });
+  document.body.append(summary.element, list.element);
+  return { list, summary };
 }
 
-describe('renderFileCard', () => {
-  it('gps_full.jpg: CRITICAL · 100/100 with 8 findings', async () => {
-    const c = await card('gps_full.jpg');
-    const badge = c.querySelector('.risk-badge');
-    expect(badge.textContent).toBe('CRITICAL · 100/100');
-    expect(badge.classList.contains('level-critical')).toBe(true);
-    expect(c.querySelectorAll('.finding')).toHaveLength(8);
-    expect(c.querySelector('.finding-title').textContent).toBe(
-      '📍 Exact location revealed · 48.8584, 2.2945',
-    );
-  });
-
-  it('shows fields under category headings, technical ones collapsed', async () => {
-    const c = await card('gps_full.jpg');
-    const headings = [...c.querySelectorAll('.field-group h3')].map((h) => h.textContent);
-    expect(headings).toEqual([
-      '📍 Location',
-      '📷 Device',
-      '🕒 Time',
-      '👤 People',
-      '🛠 Software & editing',
-    ]);
-    const technical = c.querySelector('details.technical');
-    expect(technical.open).toBe(false);
-    expect(technical.querySelector('summary').textContent).toMatch(/^Technical details \(\d+\)$/);
-  });
-
-  it('clean.jpg: no hidden personal data', async () => {
-    const c = await card('clean.jpg');
-    expect(c.querySelector('.risk-badge').textContent).toBe('LOW · 0/100');
-    expect(c.textContent).toContain('✅ No hidden personal data found');
-    expect(c.querySelectorAll('.finding')).toHaveLength(0);
-  });
-
-  it('png_trailer.png: shows the hidden-data finding', async () => {
-    const c = await card('png_trailer.png');
-    expect(c.querySelector('.risk-badge').textContent).toBe('HIGH · 15/100');
-    expect(c.textContent).toContain('Hidden data after the image');
-  });
-
-  it('png_as_jpg.jpg: names the real type', async () => {
-    const c = await card('png_as_jpg.jpg');
-    expect(c.querySelector('.card-meta').textContent).toContain('PNG file named .jpg');
-  });
-
-  it('not_image.txt: friendly error, no badge', async () => {
-    const c = await card('not_image.txt');
-    expect(c.querySelector('.risk-badge')).toBeNull();
-    expect(c.querySelector('.error').textContent).toMatch(/doesn't look like an image/);
-  });
-
-  it('truncated.jpg: assessed and marked as damaged', async () => {
-    const c = await card('truncated.jpg');
-    expect(c.querySelector('.risk-badge').textContent).toMatch(/^CRITICAL/);
-    expect(c.textContent).toContain('Damaged file');
-  });
-
-  it('never turns metadata into HTML', async () => {
-    const evil = '<img src=x onerror=alert(1)>';
-    const result = {
-      ok: true,
-      type: 'jpeg',
-      fileSize: 1,
-      malformed: false,
-      error: null,
-      fields: [{ key: 'Comment', rawKey: 'COM', value: evil, display: evil, source: 'comment' }],
-      gps: null,
-      hasThumbnail: false,
-      thumbnailBytes: 0,
-      orientation: null,
-      containers: ['COM'],
-      trailer: null,
-      notes: [evil],
-    };
-    const report = assessRisk(result, rules);
-    const c = renderFileCard({
-      name: '<b>x</b>.jpg',
-      size: 1,
-      result,
-      report,
-      categories: rules.categories,
+describe('file list', () => {
+  it('Remove revokes URLs, destroys the map and updates the list', async () => {
+    const { list } = page();
+    const L = fakeLeaflet();
+    const card = await fixtureCard('gps_full.jpg', {
+      loadLeaflet: async () => L,
+      onRemove: (c) => list.remove(c),
     });
-    expect(c.querySelector('img')).toBeNull();
-    expect(c.querySelector('b')).toBeNull();
-    expect(c.textContent).toContain(evil);
+    list.add(card);
+    card.element.querySelector('.map-button').click();
+    card.element.querySelector('.map-notice .primary').click();
+    await flush();
+
+    card.element.querySelector('.remove-button').click();
+    expect(list.cards).toHaveLength(0);
+    expect(card.element.isConnected).toBe(false);
+    expect(spies.revoke).toHaveBeenCalledWith('blob:test/1');
+    expect(L.instance.remove).toHaveBeenCalledOnce();
+  });
+
+  it('Clear all removes every card, revokes all URLs and destroys all maps', async () => {
+    const { list, summary } = page();
+    const maps = [];
+    for (const name of ['gps_full.jpg', 'gps_only.jpg', 'clean.jpg']) {
+      const L = fakeLeaflet();
+      maps.push(L);
+      list.add(await fixtureCard(name, { loadLeaflet: async () => L }));
+    }
+    for (const card of list.cards.slice(0, 2)) {
+      card.element.querySelector('.map-button').click();
+      card.element.querySelector('.map-notice, .map-panel')?.querySelector('.primary')?.click();
+      await flush();
+    }
+    expect(summary.element.hidden).toBe(false);
+
+    summary.element.querySelector('.clear-all').click();
+    expect(list.cards).toHaveLength(0);
+    expect(list.element.children).toHaveLength(0);
+    const created = spies.create.mock.results.map((r) => r.value).sort();
+    expect(spies.revoke.mock.calls.map((c) => c[0]).sort()).toEqual(created);
+    expect(maps[0].instance.remove).toHaveBeenCalledOnce();
+    expect(maps[1].instance.remove).toHaveBeenCalledOnce();
+    expect(summary.element.hidden).toBe(true);
   });
 });
 
-describe('helpers', () => {
-  it.each([
-    ['png_as_jpg.jpg', 'png', 'PNG file named .jpg'],
-    ['photo.JPG', 'jpeg', null],
-    ['photo.jpeg', 'jpeg', null],
-    ['noext', 'png', null],
-    ['file.xyz', 'png', null],
-    ['image.heif', 'heic', null],
-  ])('extensionMismatch(%j, %j) → %j', (name, type, out) => {
-    expect(extensionMismatch(name, type)).toBe(out);
+describe('summary bar', () => {
+  it('counts 3 fixture results correctly', async () => {
+    const entries = await Promise.all(
+      ['gps_full.jpg', 'jpeg_trailer.jpg', 'clean.jpg'].map((n) => analyse(n)),
+    );
+    const s = summarize(entries);
+    // gps_full: location, serial, thumbnail. jpeg_trailer: location + trailer. clean: nothing.
+    expect(s).toEqual({ photos: 3, location: 2, serial: 1, hidden: 2, highest: 'critical' });
+    expect(summaryText(s)).toBe(
+      '3 photos · 2 reveal a location · 1 has a serial number · 2 have hidden data',
+    );
   });
 
-  it('formats sizes', () => {
-    expect(formatSize(512)).toBe('512 B');
-    expect(formatSize(10840)).toBe('10.6 KB');
-    expect(formatSize(50 * 1024 * 1024)).toBe('50.0 MB');
+  it('leaves out zero parts and handles singulars', () => {
+    expect(summaryText({ photos: 2, location: 1, serial: 0, hidden: 0 })).toBe(
+      '2 photos · 1 reveals a location',
+    );
+    expect(summaryText({ photos: 2, location: 0, serial: 2, hidden: 1 })).toBe(
+      '2 photos · 2 have serial numbers · 1 has hidden data',
+    );
+  });
+
+  it('is shown only for 2+ files, with the highest level and aria-live', async () => {
+    const { list, summary } = page();
+    const bar = summary.element;
+    expect(bar.hidden).toBe(true);
+    expect(bar.querySelector('[aria-live="polite"]')).not.toBeNull();
+
+    list.add(await fixtureCard('clean.jpg'));
+    expect(bar.hidden).toBe(true);
+    list.add(await fixtureCard('with_xmp.jpg'));
+    expect(bar.hidden).toBe(false);
+    expect(bar.querySelector('.summary-text').textContent).toBe('2 photos');
+    expect(bar.querySelector('.level-chip').textContent).toBe('HIGH');
+
+    list.add(await fixtureCard('not_image.txt'));
+    expect(bar.querySelector('.summary-text').textContent).toBe('3 photos');
+    expect(bar.querySelector('.level-chip').textContent).toBe('HIGH');
   });
 });

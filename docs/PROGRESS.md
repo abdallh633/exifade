@@ -35,3 +35,12 @@ One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT
 - Tests: web 334/334 (the step's fixture table passes as written), CLI 117/117. `ajv` added as a dev dependency for the schema test.
 - Browser: `gps_full.jpg` → CRITICAL · 100/100 with 8 findings, `clean.jpg` → no hidden data, `png_trailer.png` → hidden-data finding.
 - Side task: private write-up of the exifr large-count issue in `docs/security-notes/`. Kept on the local PC only: git-ignored, not in the repo, not posted anywhere.
+
+## Step 05 — Results UI ✅ (2026-12-07)
+- UI split into small modules in `web/src/ui/`: `fileCard`, `riskBadge`, `findingsList`, `metadataTable`, `fieldNames`, `thumbnailPreview`, `map`, `summaryBar`, `fileList`, plus a tiny `dom.js` helper.
+- Cards: photo preview (object URL, icon fallback), big level + score badge (grey "Not an image"), expandable findings (first open), **[View] hidden thumbnail** (shows "UNCROPPED" for `gps_full.jpg`), "All N fields" table with friendly names, units and search, Remove.
+- Opt-in map: notice → "Load map" → Leaflet loaded as a **separate chunk**, OSM tiles with attribution and origin-only Referer, SVG pin, decimal + DMS coordinates, copy button.
+- Summary bar for 2+ files, highest level, "Clear all" (revokes URLs, destroys maps).
+- Core: `readMetadata` now returns `thumbnailData` (≤ 256 KB); `format.js` has `withUnit` (also used in risk evidence: `35 m +2 more`, documented in `shared/RULES.md`) and `toDms`.
+- CSS split into `variables/base/components/layout.css`; responsive at 375px, visible focus, reduced motion.
+- Tests: web 401/401, CLI 117/117. Lint, Prettier, build clean. Browser: 0 requests before "Load map", then only `tile.openstreetmap.org`. Screenshots in `docs/screenshots/`.

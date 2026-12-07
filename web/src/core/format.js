@@ -138,6 +138,61 @@ export function formatValue(value, key = '') {
 }
 
 /**
+ * Units for keys whose value is a bare number. The unit is fixed by the EXIF/XMP spec
+ * for these keys, so it's safe to add. (GPSSpeed is left out: its unit depends on
+ * GPSSpeedRef.)
+ */
+export const UNITS = Object.freeze({
+  GPSAltitude: ' m',
+  GPSHPositioningError: ' m',
+  GPSImgDirection: '°',
+  GPSDestBearing: '°',
+  GPSTrack: '°',
+  FocalLength: ' mm',
+  FocalLengthIn35mmFormat: ' mm',
+  FocalLengthIn35mmFilm: ' mm',
+  ExposureTime: ' s',
+  SubjectDistance: ' m',
+});
+
+const UNIT_LOOKUP = new Map(Object.entries(UNITS).map(([key, unit]) => [key.toLowerCase(), unit]));
+
+const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?$/;
+
+/**
+ * Add the unit for a known key, e.g. ("GPSAltitude", "35") → "35 m".
+ * Only bare numbers get a unit, so text that already has one is left alone.
+ *
+ * @param {string} key      canonical key (case-insensitive)
+ * @param {string} display  the field's display text
+ * @returns {string}
+ */
+export function withUnit(key, display) {
+  const unit = UNIT_LOOKUP.get(String(key).toLowerCase());
+  if (!unit || !PLAIN_NUMBER.test(display)) return display;
+  return `${display}${unit}`;
+}
+
+/**
+ * Decimal degrees → degrees/minutes/seconds with a hemisphere letter,
+ * e.g. (48.8584, 'lat') → 48° 51′ 30.24″ N
+ *
+ * @param {number} value  decimal degrees
+ * @param {'lat'|'lon'} axis
+ * @returns {string}
+ */
+export function toDms(value, axis) {
+  if (!Number.isFinite(value)) return '';
+  const hemisphere = axis === 'lat' ? (value < 0 ? 'S' : 'N') : value < 0 ? 'W' : 'E';
+  // Work in hundredths of a second so rounding can't produce 60″ or 60′.
+  const total = Math.round(Math.abs(value) * 360000);
+  const degrees = Math.floor(total / 360000);
+  const minutes = Math.floor((total % 360000) / 6000);
+  const seconds = (total % 6000) / 100;
+  return `${degrees}° ${minutes}′ ${formatNumber(seconds)}″ ${hemisphere}`;
+}
+
+/**
  * File size as short text: 512 B, 10.6 KB, 50.0 MB.
  * @param {number} bytes
  * @returns {string}

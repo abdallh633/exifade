@@ -74,7 +74,7 @@ For each rule, in file order, look at its `match`. Each rule produces **at most 
 
 | Match | Matches when | `matchedFields` | `evidence` |
 |-------|--------------|-----------------|------------|
-| `{ "anyField": [keys], "sources": [sources]? }` | at least one **non-technical** field has a key in `anyField` and, if `sources` is given, a source in `sources` | the distinct `key`s of the matching fields, in **match order** (below) | `display` of the first field in match order (or `str(value)` if display is empty), plus `" +N more"` when N more fields matched |
+| `{ "anyField": [keys], "sources": [sources]? }` | at least one **non-technical** field has a key in `anyField` and, if `sources` is given, a source in `sources` | the distinct `key`s of the matching fields, in **match order** (below) | `display` of the first field in match order (or `str(value)` if display is empty), **with its unit** (see *Units* below), plus `" +N more"` when N more fields matched |
 | `{ "flag": "gps" }` | `result.gps` is not null | `[]` | `"{lat:.4f}, {lon:.4f}"`, e.g. `48.8584, 2.2945` |
 | `{ "flag": "thumbnail" }` | `result.hasThumbnail` is true | `[]` | the thumbnail size: `< 1024` → `"N B"`, `< 1 MiB` → `"{N/1024:.1f} KB"`, else `"{N/1048576:.1f} MB"` (e.g. `2.1 KB`) |
 | `{ "flag": "trailer" }` | `result.trailer` is not null | `[]` | `"{length} bytes"`, e.g. `19 bytes` |
@@ -83,6 +83,17 @@ For each rule, in file order, look at its `match`. Each rule produces **at most 
 **Match order** for `anyField`: sort the matching fields by the position of their key in the rule's `anyField` list (case-insensitive), and keep the result's field order for fields with the same key (a stable sort). Rules list their most telling keys first, so `device-serial` shows `SN-TEST-0001` (BodySerialNumber) before the image ID.
 
 An unknown match type never matches. The schema allows exactly one match type per rule.
+
+**Units:** if the first field's text is a bare number (regex `^-?\d+(\.\d+)?$`) and its key (case-insensitive) is in this table, the unit is appended. Otherwise the text is unchanged. The table is `UNITS` in `web/src/core/format.js`.
+
+| Keys | Appended |
+|------|----------|
+| `GPSAltitude`, `GPSHPositioningError`, `SubjectDistance` | `" m"` |
+| `GPSImgDirection`, `GPSDestBearing`, `GPSTrack` | `"°"` |
+| `FocalLength`, `FocalLengthIn35mmFormat`, `FocalLengthIn35mmFilm` | `" mm"` |
+| `ExposureTime` | `" s"` |
+
+So `gps-extra` on `gps_full.jpg` gives `35 m +2 more`.
 
 **Evidence length:** at most **80 characters** (count Unicode code points, not bytes). If `main + suffix` is too long, cut `main` to `80 - len(suffix) - 1` characters and add `"…"`, then the suffix (`" +N more"`).
 

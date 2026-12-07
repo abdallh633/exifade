@@ -1,25 +1,54 @@
-import './styles/main.css';
+import './styles/variables.css';
+import './styles/base.css';
+import './styles/components.css';
+// Last, so its phone-size overrides win over the component styles.
+import './styles/layout.css';
 import rules from '../../shared/rules.json';
+import { formatSize } from './core/format.js';
 import { readMetadata } from './core/reader.js';
 import { assessRisk } from './core/risk.js';
 import { createDropzone } from './ui/dropzone.js';
-import { formatSize, renderErrorCard, renderFileCard } from './ui/fileList.js';
+import { createErrorCard, createFileCard } from './ui/fileCard.js';
+import { createFileList } from './ui/fileList.js';
+import { createSummaryBar } from './ui/summaryBar.js';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const REPO_URL = 'https://github.com/abdallh633/metascrub';
 
 const app = /** @type {HTMLElement} */ (document.querySelector('#app'));
 
-const header = document.createElement('header');
-const title = document.createElement('h1');
-title.textContent = 'MetaScrub';
-const intro = document.createElement('p');
-intro.textContent =
-  'See the hidden data inside your photos: location, camera, dates, names and more.';
-header.append(title, intro);
+/** Top bar: logo and a plain link to the source (a link, not a request). */
+function renderTopBar() {
+  const bar = document.createElement('header');
+  bar.className = 'topbar';
+  const logo = document.createElement('p');
+  logo.className = 'logo';
+  logo.textContent = '🛡️ MetaScrub';
+  const link = document.createElement('a');
+  link.href = REPO_URL;
+  link.className = 'topbar-link';
+  link.textContent = 'GitHub ↗';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  bar.append(logo, link);
+  return bar;
+}
 
-const results = document.createElement('div');
-results.className = 'results';
-results.setAttribute('aria-live', 'polite');
+function renderHero() {
+  const hero = document.createElement('section');
+  hero.className = 'hero';
+  const title = document.createElement('h1');
+  title.textContent = 'See what your photos secretly reveal.';
+  const promise = document.createElement('p');
+  promise.className = 'hero-promise';
+  promise.textContent = '🔒 Everything happens on your device. No uploads.';
+  hero.append(title, promise);
+  return hero;
+}
+
+const summary = createSummaryBar({ onClearAll: () => list.clear() });
+const list = createFileList({ onChange: (cards) => summary.update(cards) });
+const onRemove = (/** @type {import('./ui/fileCard.js').Card} */ card) => list.remove(card);
 
 /**
  * Read each file locally and show a card. Nothing is sent anywhere.
@@ -28,10 +57,11 @@ results.setAttribute('aria-live', 'polite');
 async function handleFiles(files) {
   for (const file of files) {
     if (file.size > MAX_FILE_BYTES) {
-      results.append(
-        renderErrorCard({
+      list.add(
+        createErrorCard({
           name: file.name,
           message: `This file is ${formatSize(file.size)}. The limit is ${formatSize(MAX_FILE_BYTES)}, so it was skipped.`,
+          onRemove,
         }),
       );
       continue;
@@ -40,21 +70,26 @@ async function handleFiles(files) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const result = await readMetadata(bytes);
       const report = assessRisk(result, rules);
-      results.append(
-        renderFileCard({
+      list.add(
+        createFileCard({
           name: file.name,
           size: file.size,
           result,
           report,
           categories: rules.categories,
+          file,
+          onRemove,
         }),
       );
     } catch {
-      results.append(
-        renderErrorCard({ name: file.name, message: 'This file could not be opened.' }),
+      list.add(
+        createErrorCard({ name: file.name, message: 'This file could not be opened.', onRemove }),
       );
     }
   }
 }
 
-app.append(header, createDropzone({ onFiles: handleFiles }), results);
+const hero = renderHero();
+hero.append(createDropzone({ onFiles: handleFiles }));
+app.append(hero, summary.element, list.element);
+app.before(renderTopBar());

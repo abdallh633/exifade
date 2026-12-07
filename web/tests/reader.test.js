@@ -85,6 +85,21 @@ describe('readMetadata on bad input', () => {
   });
 });
 
+describe('thumbnailData', () => {
+  it('gps_full.jpg: returns the JPEG thumbnail bytes', async () => {
+    const r = await read('gps_full.jpg');
+    expect(r.thumbnailData).toBeInstanceOf(Uint8Array);
+    expect(r.thumbnailData.length).toBe(r.thumbnailBytes);
+    expect([...r.thumbnailData.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+    // A copy, not a view into the whole file.
+    expect(r.thumbnailData.buffer.byteLength).toBe(r.thumbnailBytes);
+  });
+
+  it.each(['clean.jpg', 'with_xmp.jpg', 'not_image.txt'])('%s: null', async (name) => {
+    expect((await read(name)).thumbnailData).toBeNull();
+  });
+});
+
 describe('display values', () => {
   const display = async (name, key) =>
     (await read(name)).fields.find((f) => f.key === key)?.display;

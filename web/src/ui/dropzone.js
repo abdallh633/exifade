@@ -25,15 +25,26 @@ export function createDropzone({ onFiles, doc = document }) {
   button.type = 'button';
   button.className = 'dropzone';
   button.setAttribute('aria-describedby', 'dropzone-help');
-  const title = doc.createElement('strong');
-  title.textContent = 'Drop photos here';
+  const icon = doc.createElement('span');
+  icon.className = 'dropzone-icon';
+  icon.textContent = '📷';
+  icon.setAttribute('aria-hidden', 'true');
+  const title = doc.createElement('span');
+  title.className = 'dropzone-title';
+  title.append('Drop photos here, paste, or ');
+  // Looks like a button, but the whole drop zone is the real (single) button.
+  const pill = doc.createElement('span');
+  pill.className = 'dropzone-pill';
+  pill.textContent = 'Choose photos';
+  title.append(pill);
   const subtitle = doc.createElement('span');
-  subtitle.textContent = 'or click to choose photos, or paste with Ctrl+V';
-  button.append(title, subtitle);
+  subtitle.className = 'dropzone-formats';
+  subtitle.textContent = 'JPEG · PNG · WebP · HEIC (read only)';
+  button.append(icon, title, subtitle);
 
   const help = doc.createElement('p');
   help.id = 'dropzone-help';
-  help.className = 'hint';
+  help.className = 'visually-hidden';
   help.textContent = 'Your photos are read on this device and never leave it.';
 
   section.append(button, input, help);

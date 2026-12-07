@@ -83,6 +83,8 @@ The repo also includes a **Python CLI** for batch-cleaning folders (`metascrub s
           No network calls. (Only exception: OSM map tiles after the user clicks "Show on map".)
 ```
 
+**Map tiles and the Referer (for the Step 09 CSP).** OpenStreetMap's tile policy requires a valid `Referer` from browser apps. The tile layer sets `referrerPolicy: 'strict-origin-when-cross-origin'`, which sends only the site origin (no path, no photo data). So **don't** add `<meta name="referrer" content="no-referrer">` or a `no-referrer` header, or the tiles may be blocked. Tiles are `<img>` loads, so the CSP needs `img-src 'self' blob: https://tile.openstreetmap.org` (blob: for previews and the hidden thumbnail). `connect-src` can stay `'self'`.
+
 ## 6. Key technical design: lossless stripping
 Re-saving a JPEG with a canvas compresses it again, which loses quality and changes the file. MetaScrub instead **edits the file structure directly**:
 

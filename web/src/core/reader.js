@@ -41,6 +41,7 @@ import { formatDateText, formatGpsTime, formatValue } from './format.js';
  * @property {GpsPosition|null} gps
  * @property {boolean} hasThumbnail
  * @property {number} thumbnailBytes
+ * @property {Uint8Array|null} thumbnailData  the embedded preview's bytes (only if <= 256 KB)
  * @property {number|null} orientation  EXIF orientation 1-8, null when absent
  * @property {string[]} containers
  * @property {{offset: number, length: number}|null} trailer
@@ -237,17 +238,26 @@ function hasTiffData(output) {
   return [...TIFF_BLOCKS].some((b) => isPlainObject(output[b]) && Object.keys(output[b]).length);
 }
 
+/** Larger embedded previews are only counted, not kept, so a huge one can't eat memory. */
+export const MAX_THUMBNAIL_DATA_BYTES = 256 * 1024;
+
 /**
  * @param {Uint8Array} data
- * @returns {Promise<number>} thumbnail size in bytes, 0 if none
+ * @param {string[]} notes
+ * @returns {Promise<{size: number, data: Uint8Array|null}>} size 0 if none
  */
-async function thumbnailSize(data, notes) {
+async function readThumbnail(data, notes) {
   try {
     const thumb = await exifr.thumbnail(data);
-    return thumb && thumb.length ? thumb.length : 0;
+    if (!thumb || !thumb.length) return { size: 0, data: null };
+    const size = thumb.length;
+    // new Uint8Array(view) always copies (Node's Buffer.slice() would not), so the result
+    // doesn't keep the whole file's buffer alive.
+    const kept = size <= MAX_THUMBNAIL_DATA_BYTES ? new Uint8Array(thumb) : null;
+    return { size, data: kept };
   } catch (err) {
     notes.push(`Thumbnail could not be read: ${errorText(err)}`);
-    return 0;
+    return { size: 0, data: null };
   }
 }
 
@@ -390,6 +400,7 @@ export async function readMetadata(input) {
     gps: null,
     hasThumbnail: false,
     thumbnailBytes: 0,
+    thumbnailData: null,
     orientation: null,
     containers: [],
     trailer: null,
@@ -449,7 +460,9 @@ async function readInto(bytes, type, result) {
     result.fields.push(...fieldsFromExifr(output, notes));
     result.gps = gpsFromExifr(output);
     result.orientation = orientationFromExifr(output);
-    result.thumbnailBytes = await thumbnailSize(input, notes);
+    const thumb = await readThumbnail(input, notes);
+    result.thumbnailBytes = thumb.size;
+    result.thumbnailData = thumb.data;
   } else {
     notes.push(`exifr cannot open ${type} files directly; reading the raw blocks instead`);
   }
@@ -468,7 +481,11 @@ async function readInto(bytes, type, result) {
       result.fields.push(...fieldsFromExifr(fallback, notes));
       result.gps ??= gpsFromExifr(fallback);
       result.orientation ??= orientationFromExifr(fallback);
-      if (!result.thumbnailBytes) result.thumbnailBytes = await thumbnailSize(tiff, notes);
+      if (!result.thumbnailBytes) {
+        const thumb = await readThumbnail(tiff, notes);
+        result.thumbnailBytes = thumb.size;
+        result.thumbnailData = thumb.data;
+      }
       notes.push(`EXIF read directly from the raw ${exifBlock.label} block`);
     } catch (err) {
       result.malformed = true;

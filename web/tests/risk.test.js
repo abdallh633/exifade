@@ -158,6 +158,11 @@ describe('assessRisk properties', () => {
     expect(new Set(ids(r)).size).toBe(r.findings.length);
   });
 
+  it('adds units to evidence: gps-extra is "35 m +2 more"', async () => {
+    const { report: r } = await report('gps_full.jpg');
+    expect(r.findings.find((f) => f.id === 'gps-extra').evidence).toBe('35 m +2 more');
+  });
+
   it('caps the score at 100', async () => {
     const heavy = structuredClone(rules);
     for (const rule of heavy.rules) rule.weight = 100;

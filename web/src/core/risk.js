@@ -4,7 +4,7 @@
  * shared/RULES.md so the Python CLI can do exactly the same.
  */
 
-import { formatSize } from './format.js';
+import { formatSize, withUnit } from './format.js';
 
 /** @typedef {'low'|'medium'|'high'|'critical'} Severity */
 
@@ -103,7 +103,8 @@ function evaluate(rule, result, candidates) {
       // serial number before an image ID. Array.sort is stable: file order breaks ties.
       .sort((a, b) => (order.get(norm(a.key)) ?? 0) - (order.get(norm(b.key)) ?? 0));
     if (!fields.length) return { matched: false, fields: [], evidence: '' };
-    const first = fields[0].display || String(fields[0].value ?? '');
+    // Units come from format.js (e.g. GPSAltitude "35" → "35 m"), as in the field table.
+    const first = withUnit(fields[0].key, fields[0].display || String(fields[0].value ?? ''));
     const more = fields.length > 1 ? ` +${fields.length - 1} more` : '';
     return { matched: true, fields, evidence: evidenceText(first, more) };
   }
