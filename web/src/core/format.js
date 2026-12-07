@@ -1,0 +1,149 @@
+/**
+ * Turn raw metadata values into short, readable display strings.
+ * Pure functions, no DOM.
+ */
+
+export const MAX_DISPLAY_LENGTH = 200;
+const MAX_SMALL_BINARY = 8; // byte arrays up to this size are shown as numbers
+const MAX_DEPTH = 3;
+
+/**
+ * Remove control characters (keeps tab/newline) so odd bytes can't mess up the page text.
+ * @param {string} text
+ */
+function stripControlChars(text) {
+  let out = '';
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    const isControl = (code < 0x20 && code !== 0x09 && code !== 0x0a) || code === 0x7f;
+    if (!isControl) out += ch;
+  }
+  return out;
+}
+
+/**
+ * Cut long text to MAX_DISPLAY_LENGTH characters and add "…".
+ * @param {string} text
+ */
+export function truncate(text) {
+  const chars = [...text];
+  return chars.length > MAX_DISPLAY_LENGTH
+    ? chars.slice(0, MAX_DISPLAY_LENGTH).join('') + '…'
+    : text;
+}
+
+/**
+ * Rewrite EXIF-style dates ("2024:05:01 14:32:10") and ISO dates ("2024-05-01T14:40:00")
+ * as "2024-05-01 14:32:10". Pure text work: no Date object, so no time-zone shift.
+ * @param {string} text
+ */
+export function formatDateText(text) {
+  const exif = /^(\d{4}):(\d{2}):(\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2})?)(.*))?$/.exec(text);
+  if (exif) {
+    const [, y, m, d, time, rest] = exif;
+    return time ? `${y}-${m}-${d} ${time}${rest ?? ''}` : `${y}-${m}-${d}`;
+  }
+  const iso = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}(?::\d{2})?)(.*)$/.exec(text);
+  if (iso) return `${iso[1]} ${iso[2]}${iso[3]}`;
+  return text;
+}
+
+/** @param {number} n */
+export function formatNumber(n) {
+  if (!Number.isFinite(n)) return String(n);
+  if (Number.isInteger(n)) return String(n);
+  return String(Number(n.toFixed(6)));
+}
+
+/**
+ * GPS degrees/minutes/seconds array → 48° 51′ 30.24″
+ * @param {unknown} value
+ */
+function formatDms(value) {
+  if (!Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite)) return null;
+  const [d, m, s] = value;
+  return `${formatNumber(d)}° ${formatNumber(m)}′ ${formatNumber(s)}″`;
+}
+
+/**
+ * GPS time [12, 32, 10] → "12:32:10"
+ * @param {unknown} value
+ * @returns {string|null}
+ */
+export function formatGpsTime(value) {
+  if (!Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite)) return null;
+  const pad = (/** @type {number} */ n) => {
+    const text = formatNumber(n);
+    return n < 10 ? `0${text}` : text;
+  };
+  return value.map(pad).join(':');
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} key
+ * @param {number} depth
+ * @returns {string}
+ */
+function formatInner(value, key, depth) {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return formatDateText(stripControlChars(value).trim());
+  if (typeof value === 'number') return formatNumber(value);
+  if (typeof value === 'boolean' || typeof value === 'bigint') return String(value);
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? 'invalid date' : value.toISOString();
+  }
+  if (value instanceof ArrayBuffer) return `<binary, ${value.byteLength} bytes>`;
+  if (ArrayBuffer.isView(value)) {
+    const view = /** @type {ArrayLike<number> & ArrayBufferView} */ (value);
+    if (value instanceof DataView || view.length > MAX_SMALL_BINARY) {
+      return `<binary, ${value.byteLength} bytes>`;
+    }
+    return Array.from(view).join(key === 'GPSVersionID' ? '.' : ', ');
+  }
+  if (depth >= MAX_DEPTH) return '…';
+  if (Array.isArray(value)) {
+    if (
+      key === 'GPSLatitude' ||
+      key === 'GPSLongitude' ||
+      key === 'GPSDestLatitude' ||
+      key === 'GPSDestLongitude'
+    ) {
+      const dms = formatDms(value);
+      if (dms) return dms;
+    }
+    return value
+      .slice(0, 50)
+      .map((v) => formatInner(v, key, depth + 1))
+      .join(', ');
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value)
+      .slice(0, 50)
+      .map(([k, v]) => `${k}: ${formatInner(v, k, depth + 1)}`)
+      .join('; ');
+  }
+  return String(value);
+}
+
+/**
+ * Format any metadata value for display.
+ *
+ * @param {unknown} value
+ * @param {string} [key]  canonical key, used for a few special cases (GPS, version IDs)
+ * @returns {string}
+ */
+export function formatValue(value, key = '') {
+  return truncate(formatInner(value, key, 0));
+}
+
+/**
+ * File size as short text: 512 B, 10.6 KB, 50.0 MB.
+ * @param {number} bytes
+ * @returns {string}
+ */
+export function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

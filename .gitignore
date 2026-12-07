@@ -26,3 +26,6 @@ desktop.ini
 # Env files (this project has no secrets; keep it that way)
 .env
 .env.*
+
+# Private notes, kept on this PC only (never commit or publish)
+docs/security-notes/

@@ -1,1 +1,446 @@
-{ "version": 1, "rules": [] }
+{
+  "version": 1,
+  "levels": [
+    { "name": "low", "min": 0 },
+    { "name": "medium", "min": 15 },
+    { "name": "high", "min": 40 },
+    { "name": "critical", "min": 70 }
+  ],
+  "technicalSources": ["jfif", "ihdr", "ifd1", "interop"],
+  "technicalKeys": [
+    "GPSVersionID",
+    "Orientation",
+    "XResolution",
+    "YResolution",
+    "ResolutionUnit",
+    "ExifVersion",
+    "FlashpixVersion",
+    "ColorSpace",
+    "ComponentsConfiguration",
+    "CompressedBitsPerPixel",
+    "YCbCrPositioning",
+    "YCbCrSubSampling",
+    "YCbCrCoefficients",
+    "ReferenceBlackWhite",
+    "ExifImageWidth",
+    "ExifImageHeight",
+    "PixelXDimension",
+    "PixelYDimension",
+    "ImageWidth",
+    "ImageHeight",
+    "BitsPerSample",
+    "Compression",
+    "PhotometricInterpretation",
+    "SamplesPerPixel",
+    "PlanarConfiguration",
+    "ThumbnailOffset",
+    "ThumbnailLength",
+    "InteropIndex",
+    "InteropVersion",
+    "ExposureTime",
+    "FNumber",
+    "ExposureProgram",
+    "ISO",
+    "ISOSpeedRatings",
+    "PhotographicSensitivity",
+    "SensitivityType",
+    "ShutterSpeedValue",
+    "ApertureValue",
+    "BrightnessValue",
+    "ExposureCompensation",
+    "ExposureBiasValue",
+    "MaxApertureValue",
+    "MeteringMode",
+    "LightSource",
+    "Flash",
+    "FocalLength",
+    "FocalLengthIn35mmFormat",
+    "FocalPlaneXResolution",
+    "FocalPlaneYResolution",
+    "FocalPlaneResolutionUnit",
+    "SubjectArea",
+    "SensingMethod",
+    "SceneType",
+    "FileSource",
+    "CustomRendered",
+    "ExposureMode",
+    "WhiteBalance",
+    "DigitalZoomRatio",
+    "SceneCaptureType",
+    "GainControl",
+    "Contrast",
+    "Saturation",
+    "Sharpness",
+    "SubjectDistanceRange",
+    "CompositeImage",
+    "Gamma"
+  ],
+  "categories": {
+    "location": {
+      "label": "Location",
+      "icon": "📍",
+      "keys": [
+        "GPSLatitude",
+        "GPSLatitudeRef",
+        "GPSLongitude",
+        "GPSLongitudeRef",
+        "GPSAltitude",
+        "GPSAltitudeRef",
+        "GPSTimeStamp",
+        "GPSDateStamp",
+        "GPSImgDirection",
+        "GPSImgDirectionRef",
+        "GPSSpeed",
+        "GPSSpeedRef",
+        "GPSTrack",
+        "GPSTrackRef",
+        "GPSDestLatitude",
+        "GPSDestLatitudeRef",
+        "GPSDestLongitude",
+        "GPSDestLongitudeRef",
+        "GPSDestBearing",
+        "GPSDestBearingRef",
+        "GPSDestDistance",
+        "GPSDestDistanceRef",
+        "GPSHPositioningError",
+        "GPSAreaInformation",
+        "GPSProcessingMethod",
+        "GPSMapDatum",
+        "GPSSatellites",
+        "GPSStatus",
+        "GPSMeasureMode",
+        "GPSDOP",
+        "GPSDifferential",
+        "City",
+        "Country",
+        "State",
+        "Sub-location",
+        "Sublocation",
+        "Province-State",
+        "Country-PrimaryLocationName",
+        "CountryCode",
+        "ContentLocationName",
+        "Location"
+      ]
+    },
+    "device": {
+      "label": "Device",
+      "icon": "📷",
+      "keys": [
+        "Make",
+        "Model",
+        "LensMake",
+        "LensModel",
+        "LensInfo",
+        "LensSpecification",
+        "BodySerialNumber",
+        "LensSerialNumber",
+        "CameraSerialNumber",
+        "InternalSerialNumber",
+        "ImageUniqueID",
+        "UniqueCameraModel",
+        "LocalizedCameraModel"
+      ]
+    },
+    "time": {
+      "label": "Time",
+      "icon": "🕒",
+      "keys": [
+        "DateTimeOriginal",
+        "CreateDate",
+        "DateTimeDigitized",
+        "DateTime",
+        "ModifyDate",
+        "tIME",
+        "DateCreated",
+        "TimeCreated",
+        "DigitalCreationDate",
+        "DigitalCreationTime",
+        "MetadataDate",
+        "OffsetTime",
+        "OffsetTimeOriginal",
+        "OffsetTimeDigitized",
+        "SubSecTime",
+        "SubSecTimeOriginal",
+        "SubSecTimeDigitized"
+      ]
+    },
+    "people": {
+      "label": "People",
+      "icon": "👤",
+      "keys": [
+        "Artist",
+        "Copyright",
+        "CopyrightNotice",
+        "OwnerName",
+        "CameraOwnerName",
+        "By-line",
+        "By-lineTitle",
+        "creator",
+        "rights",
+        "Author",
+        "XPAuthor",
+        "Writer",
+        "Credit",
+        "Contact"
+      ]
+    },
+    "software": {
+      "label": "Software & editing",
+      "icon": "🛠",
+      "keys": [
+        "Software",
+        "ProcessingSoftware",
+        "HostComputer",
+        "History",
+        "CreatorTool",
+        "DocumentID",
+        "InstanceID",
+        "OriginalDocumentID",
+        "DerivedFrom",
+        "OriginatingProgram",
+        "ProgramVersion"
+      ]
+    },
+    "text": {
+      "label": "Comments & text",
+      "icon": "💬",
+      "keys": [
+        "Comment",
+        "UserComment",
+        "ImageDescription",
+        "XPComment",
+        "XPTitle",
+        "XPSubject",
+        "XPKeywords",
+        "Description",
+        "Caption-Abstract",
+        "Caption",
+        "Headline",
+        "Keywords",
+        "ObjectName",
+        "title",
+        "subject"
+      ]
+    },
+    "other": {
+      "label": "Other",
+      "icon": "📄",
+      "keys": []
+    }
+  },
+  "rules": [
+    {
+      "id": "gps-location",
+      "category": "location",
+      "severity": "critical",
+      "weight": 50,
+      "match": { "flag": "gps" },
+      "icon": "📍",
+      "title": "Exact location revealed",
+      "explanation": "This photo contains GPS coordinates showing where it was taken, often accurate to a few metres. Anyone with the file can find this place on a map.",
+      "advice": "Remove the location before sharing photos taken at home, school or work."
+    },
+    {
+      "id": "gps-extra",
+      "category": "location",
+      "severity": "high",
+      "weight": 10,
+      "match": {
+        "anyField": [
+          "GPSAltitude",
+          "GPSTimeStamp",
+          "GPSDateStamp",
+          "GPSImgDirection",
+          "GPSSpeed",
+          "GPSTrack",
+          "GPSDestLatitude",
+          "GPSDestLongitude",
+          "GPSDestBearing",
+          "GPSDestDistance",
+          "GPSHPositioningError",
+          "GPSAreaInformation"
+        ]
+      },
+      "icon": "🧭",
+      "title": "Extra location details",
+      "explanation": "Besides the position, the photo records things like height, direction or the exact GPS time. Together they make it easier to work out where and when you were.",
+      "advice": "These go away together with the location when you clean the photo."
+    },
+    {
+      "id": "device-serial",
+      "category": "device",
+      "severity": "high",
+      "weight": 20,
+      "match": {
+        "anyField": [
+          "BodySerialNumber",
+          "LensSerialNumber",
+          "CameraSerialNumber",
+          "ImageUniqueID",
+          "InternalSerialNumber"
+        ]
+      },
+      "icon": "🔢",
+      "title": "Camera serial number or unique ID",
+      "explanation": "A serial number or unique ID can link this photo to your camera, and to every other photo you took with it, even ones shared under another name.",
+      "advice": "Remove it before sharing photos anonymously."
+    },
+    {
+      "id": "person-name",
+      "category": "people",
+      "severity": "high",
+      "weight": 20,
+      "match": {
+        "anyField": [
+          "Artist",
+          "Copyright",
+          "CopyrightNotice",
+          "OwnerName",
+          "CameraOwnerName",
+          "By-line",
+          "creator",
+          "rights",
+          "Author",
+          "XPAuthor",
+          "Writer"
+        ]
+      },
+      "icon": "👤",
+      "title": "A name is stored in the photo",
+      "explanation": "The photo contains a person's name, for example as the author, owner or copyright holder. It is often the name set up on the camera or editing app.",
+      "advice": "Remove it if you don't want the photo linked to your name."
+    },
+    {
+      "id": "iptc-location",
+      "category": "location",
+      "severity": "high",
+      "weight": 15,
+      "match": {
+        "anyField": [
+          "City",
+          "Country",
+          "State",
+          "Sub-location",
+          "Sublocation",
+          "Province-State",
+          "Country-PrimaryLocationName",
+          "ContentLocationName",
+          "Location"
+        ]
+      },
+      "icon": "🏙️",
+      "title": "Place name written in the photo",
+      "explanation": "The photo names a place, such as a city, area or country. Even without GPS this tells people where it was taken.",
+      "advice": "Remove it if the place is private, like your home town or neighbourhood."
+    },
+    {
+      "id": "hidden-trailer",
+      "category": "other",
+      "severity": "high",
+      "weight": 15,
+      "match": { "flag": "trailer" },
+      "icon": "🕵️",
+      "title": "Hidden data after the image",
+      "explanation": "Extra data is hidden after the end of the image. Some phones store a short video or extra images here. Image viewers don't show it, but it is still in the file.",
+      "advice": "Clean the photo so only the image itself is kept."
+    },
+    {
+      "id": "embedded-thumbnail",
+      "category": "other",
+      "severity": "medium",
+      "weight": 10,
+      "match": { "flag": "thumbnail" },
+      "icon": "🖼️",
+      "title": "Hidden preview image",
+      "explanation": "The file holds a small preview of the photo. If you cropped or edited the photo, the preview can still show the original, including the parts you cut out.",
+      "advice": "Remove it so only the photo you see is shared."
+    },
+    {
+      "id": "capture-time",
+      "category": "time",
+      "severity": "medium",
+      "weight": 8,
+      "match": {
+        "anyField": [
+          "DateTimeOriginal",
+          "CreateDate",
+          "DateTimeDigitized",
+          "DateTime",
+          "tIME",
+          "DateCreated",
+          "DigitalCreationDate"
+        ]
+      },
+      "icon": "🕒",
+      "title": "Date and time it was taken",
+      "explanation": "The photo records exactly when it was taken, often to the second. This can reveal your daily routine or prove you were somewhere at a certain time.",
+      "advice": "Remove it if the timing is private."
+    },
+    {
+      "id": "comment-text",
+      "category": "text",
+      "severity": "medium",
+      "weight": 8,
+      "match": {
+        "anyField": [
+          "Comment",
+          "UserComment",
+          "ImageDescription",
+          "XPComment",
+          "Description",
+          "Caption-Abstract",
+          "Caption"
+        ]
+      },
+      "icon": "💬",
+      "title": "Hidden comment or description",
+      "explanation": "The file contains written text, like a comment or description. It may hold notes you didn't mean to share.",
+      "advice": "Check the text below, and remove it if it's private."
+    },
+    {
+      "id": "device-model",
+      "category": "device",
+      "severity": "medium",
+      "weight": 5,
+      "match": { "anyField": ["Make", "Model", "LensModel", "LensMake"] },
+      "icon": "📷",
+      "title": "Camera or phone model",
+      "explanation": "The photo says which camera or phone took it. On its own this is common, but combined with other details it helps identify you.",
+      "advice": "Remove it if you want to stay anonymous."
+    },
+    {
+      "id": "edit-history",
+      "category": "software",
+      "severity": "low",
+      "weight": 5,
+      "match": {
+        "anyField": [
+          "History",
+          "CreatorTool",
+          "DocumentID",
+          "InstanceID",
+          "OriginalDocumentID",
+          "DerivedFrom"
+        ]
+      },
+      "icon": "📝",
+      "title": "Editing history",
+      "explanation": "Editing apps can leave notes about which tools were used and when the file was changed, sometimes with IDs that link it to the original file.",
+      "advice": "Remove it if you don't want others to see how the photo was edited."
+    },
+    {
+      "id": "software",
+      "category": "software",
+      "severity": "low",
+      "weight": 3,
+      "match": {
+        "anyField": ["Software", "ProcessingSoftware", "HostComputer"]
+      },
+      "icon": "🛠",
+      "title": "Software used",
+      "explanation": "The photo names the app or phone software that saved it. This is usually harmless, but adds to the picture of who you are.",
+      "advice": "Remove it along with the other details."
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/abdallh633/metascrub/shared/rules.schema.json",
+  "title": "MetaScrub privacy risk rules",
+  "description": "Format of shared/rules.json. Read by the web app and the Python CLI. See shared/RULES.md for how the rules are applied. Rule ids must be unique; JSON Schema can't express that, so the tests check it.",
+  "type": "object",
+  "required": [
+    "version",
+    "levels",
+    "technicalSources",
+    "technicalKeys",
+    "categories",
+    "rules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "levels": {
+      "description": "Score thresholds. A score gets the level with the highest min that is <= the score.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "min"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/severity" },
+          "min": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "technicalSources": {
+      "description": "Field sources that are never a privacy risk (file structure, thumbnail directory).",
+      "$ref": "#/$defs/nameList"
+    },
+    "technicalKeys": {
+      "description": "Field keys that are never a privacy risk (resolution, colour, exposure settings).",
+      "$ref": "#/$defs/nameList"
+    },
+    "categories": {
+      "description": "Display groups. Every non-technical field goes into the category that lists its key, else into 'other'.",
+      "type": "object",
+      "required": ["other"],
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "not": { "const": "technical" }
+      },
+      "properties": {
+        "other": { "$ref": "#/$defs/category" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/category" }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "object",
+      "required": ["label", "icon", "keys"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string", "minLength": 1 },
+        "keys": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "severity": { "enum": ["low", "medium", "high", "critical"] },
+    "nameList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "severity",
+        "weight",
+        "match",
+        "icon",
+        "title",
+        "explanation",
+        "advice"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "category": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "weight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "match": { "$ref": "#/$defs/match" },
+        "icon": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "advice": { "type": "string", "minLength": 1, "maxLength": 160 }
+      }
+    },
+    "match": {
+      "description": "Exactly one match type.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["anyField"],
+          "additionalProperties": false,
+          "properties": {
+            "anyField": { "$ref": "#/$defs/nonEmptyNameList" },
+            "sources": { "$ref": "#/$defs/nonEmptyNameList" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["flag"],
+          "additionalProperties": false,
+          "properties": {
+            "flag": { "enum": ["gps", "thumbnail", "trailer"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["container"],
+          "additionalProperties": false,
+          "properties": {
+            "container": { "$ref": "#/$defs/nonEmptyNameList" }
+          }
+        }
+      ]
+    },
+    "nonEmptyNameList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  }
+}
