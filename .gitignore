@@ -1,0 +1,28 @@
+# Node
+node_modules/
+dist/
+coverage/
+npm-debug.log*
+*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Env files (this project has no secrets; keep it that way)
+.env
+.env.*

@@ -1,0 +1,11 @@
+# Keep LF line endings in the repo (matches .editorconfig), even on Windows.
+* text=auto eol=lf
+# Test images must never be touched by line-ending conversion.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.heic binary
+*.gif binary
+*.tif binary
+*.tiff binary
