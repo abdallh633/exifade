@@ -28,12 +28,7 @@ metascrub = "metascrub_cli.main:app"
 [tool.setuptools.packages.find]
 include = ["metascrub_cli*"]
 
-[tool.ruff]
-line-length = 100
-target-version = "py310"
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+# Ruff settings live in the repo-root ruff.toml (shared with fixtures/).
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

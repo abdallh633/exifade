@@ -1,0 +1,8 @@
+# One ruff config for all Python in the repo (cli/ and fixtures/).
+# The rule list is explicit so a newer ruff with different defaults gives the same result.
+line-length = 100
+target-version = "py310"
+src = ["cli", "fixtures"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]

@@ -37,5 +37,6 @@ jobs:
           cache: pip
           cache-dependency-path: cli/pyproject.toml
       - run: pip install -e "cli[dev]"
-      - run: ruff check cli
+      - run: ruff check cli fixtures
+      - run: ruff format --check cli fixtures
       - run: pytest cli

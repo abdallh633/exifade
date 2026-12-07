@@ -1,0 +1,344 @@
+{
+  "clean.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0"
+    ],
+    "trailer": false,
+    "notes": "No metadata at all (only APP0/JFIF)"
+  },
+  "gps_full.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {
+      "Make": "FakeCam",
+      "Model": "X100",
+      "Software": "FakeEditor 2.0",
+      "DateTimeOriginal": "2024:05:01 14:32:10",
+      "Artist": "Test User",
+      "Copyright": "Test User",
+      "BodySerialNumber": "SN-TEST-0001",
+      "LensSerialNumber": "LS-TEST-0002",
+      "ImageUniqueID": "0123456789abcdef0123456789abcdef",
+      "GPSAltitude": 35,
+      "GPSDateStamp": "2024:05:01",
+      "GPSTimeStamp": "12:32:10"
+    },
+    "hasThumbnail": true,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:exif"
+    ],
+    "trailer": false,
+    "notes": "Full EXIF + GPS (Eiffel Tower) + serials + embedded 'UNCROPPED' thumbnail"
+  },
+  "gps_only.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:exif"
+    ],
+    "trailer": false,
+    "notes": "Only GPS lat/lon + refs"
+  },
+  "device_only.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {
+      "Make": "FakeCam",
+      "Model": "X100",
+      "Software": "FakeEditor 2.0"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:exif"
+    ],
+    "trailer": false,
+    "notes": "Only Make, Model, Software"
+  },
+  "orientation_6.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": 6,
+    "containers": [
+      "APP0",
+      "APP1:exif"
+    ],
+    "trailer": false,
+    "notes": "Pixels stored rotated 90° CCW + Orientation=6 + GPS; arrow must point up"
+  },
+  "with_xmp.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {
+      "CreatorTool": "FakeEditor 2.0",
+      "creator": "Test User"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:xmp"
+    ],
+    "trailer": false,
+    "notes": "Only an APP1 XMP packet (CreatorTool, dc:creator, xmpMM:History); no EXIF"
+  },
+  "with_iptc.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {
+      "By-line": "Test User",
+      "City": "Paris",
+      "Country": "France"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP13:iptc"
+    ],
+    "trailer": false,
+    "notes": "Only an APP13 IPTC block (By-line, City, Country)"
+  },
+  "with_comment.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {
+      "Comment": "secret comment"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "COM"
+    ],
+    "trailer": false,
+    "notes": "Only a COM segment"
+  },
+  "with_icc.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:exif",
+      "APP2:icc"
+    ],
+    "trailer": false,
+    "notes": "sRGB ICC profile in APP2 (must be KEPT) + GPS (must be removed)"
+  },
+  "jpeg_trailer.jpg": {
+    "type": "jpeg",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:exif"
+    ],
+    "trailer": true,
+    "notes": "gps_only.jpg + extra bytes after EOI"
+  },
+  "clean.png": {
+    "type": "png",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": false,
+    "notes": "No metadata chunks"
+  },
+  "text_chunks.png": {
+    "type": "png",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {
+      "Author": "Test User",
+      "Comment": "private note",
+      "tIME": "2024-05-01T14:32:10"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "PNG:tEXt",
+      "PNG:iTXt",
+      "PNG:tIME",
+      "PNG:eXIf"
+    ],
+    "trailer": false,
+    "notes": "tEXt Author, iTXt Comment, tIME, eXIf with GPS"
+  },
+  "png_trailer.png": {
+    "type": "png",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": true,
+    "notes": "clean.png + extra bytes after IEND"
+  },
+  "exif.webp": {
+    "type": "webp",
+    "valid": true,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {
+      "Make": "FakeCam",
+      "Model": "X100",
+      "CreatorTool": "FakeEditor 2.0"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "WEBP:EXIF",
+      "WEBP:XMP "
+    ],
+    "trailer": false,
+    "notes": "WebP with EXIF (GPS, Make, Model) and XMP chunks"
+  },
+  "clean.webp": {
+    "type": "webp",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": false,
+    "notes": "WebP with no metadata"
+  },
+  "truncated.jpg": {
+    "type": "jpeg",
+    "valid": false,
+    "hasGps": true,
+    "gps": {
+      "lat": 48.8584,
+      "lon": 2.2945
+    },
+    "fields": {
+      "Make": "FakeCam",
+      "Model": "X100"
+    },
+    "hasThumbnail": true,
+    "orientation": null,
+    "containers": [
+      "APP0",
+      "APP1:exif"
+    ],
+    "trailer": false,
+    "notes": "First half of gps_full.jpg: headers (incl. EXIF) intact, image data cut off"
+  },
+  "garbage.jpg": {
+    "type": "unknown",
+    "valid": false,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": false,
+    "notes": "2048 seeded random bytes named .jpg"
+  },
+  "bad_length.jpg": {
+    "type": "jpeg",
+    "valid": false,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": false,
+    "notes": "APP1 length 0xFFF0 points far past the end of the 26-byte file"
+  },
+  "png_as_jpg.jpg": {
+    "type": "png",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": false,
+    "notes": "The bytes of clean.png with a .jpg name (magic-byte detection test)"
+  },
+  "not_image.txt": {
+    "type": "unknown",
+    "valid": false,
+    "hasGps": false,
+    "gps": null,
+    "fields": {},
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [],
+    "trailer": false,
+    "notes": "Plain text file"
+  }
+}
