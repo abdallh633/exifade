@@ -24,6 +24,7 @@ import { StripError } from './errors.js';
  * @property {RemovedItem[]} removed
  * @property {KeptItem[]} kept
  * @property {string[]} warnings
+ * @property {boolean} [partial]  true when a damaged file was salvaged (JPEG only)
  */
 
 /**

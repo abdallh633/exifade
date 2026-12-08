@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import rules from '../../shared/rules.json';
 import { readMetadata } from '../src/core/reader.js';
 import { stripMetadata } from '../src/core/strip/index.js';
-import { stripJpeg } from '../src/core/strip/jpeg.js';
+import { SALVAGE_WARNING, stripJpeg } from '../src/core/strip/jpeg.js';
 import { buildOrientationApp1 } from '../src/core/strip/orientation.js';
 import { verifyClean } from '../src/core/verify.js';
 import { walkJpeg } from '../src/core/walk.js';
@@ -202,8 +202,65 @@ describe('hand-built segments', () => {
   });
 
   it('throws StripError("malformed") for a broken JPEG', () => {
-    expect(() => stripJpeg(loadFixture('truncated.jpg'), DEFAULTS)).toThrow(
+    expect(() => stripJpeg(loadFixture('bad_length.jpg'), DEFAULTS)).toThrow(
       expect.objectContaining({ name: 'StripError', code: 'malformed' }),
     );
+  });
+});
+
+describe('salvage of damaged JPEGs', () => {
+  it('truncated.jpg: header cleaned, scan data kept, EOI added, verified clean', async () => {
+    const original = loadFixture('truncated.jpg');
+    const fakeReencode = vi.fn();
+    const r = await stripMetadata(original, { reencode: fakeReencode });
+    expect(r).toMatchObject({ ok: true, method: 'lossless-partial', warnings: [SALVAGE_WARNING] });
+    expect(fakeReencode).not.toHaveBeenCalled(); // salvage comes before re-encoding
+    expect(r.removed.map((x) => x.label)).toEqual(['APP1:exif']);
+    expect((await readMetadata(original)).gps).not.toBeNull();
+    expect((await readMetadata(r.bytes)).gps).toBeNull();
+    expect((await verifyClean(r.bytes, rules)).clean).toBe(true);
+
+    // The scan data before the cut is identical, and the file now ends with FF D9.
+    const sos = walkJpeg(original).parts.find((p) => p.label === 'SOS');
+    const cleanSos = walkJpeg(r.bytes).parts.find((p) => p.label === 'SOS');
+    const tail = original.subarray(sos.offset);
+    expect(r.bytes.subarray(cleanSos.offset, cleanSos.offset + tail.length)).toEqual(tail);
+    expect(r.bytes.length).toBe(cleanSos.offset + tail.length + 2);
+    expect([...r.bytes.subarray(-2)]).toEqual([0xff, 0xd9]);
+    expect(walkJpeg(r.bytes).malformed).toBe(false);
+
+    // Stripping the salvaged file again changes nothing.
+    const again = await stripMetadata(r.bytes);
+    expect(again.method).toBe('lossless');
+    expect(again.bytes).toEqual(r.bytes);
+  });
+
+  it('keeps orientation when salvaging', () => {
+    const r = stripJpeg(loadFixture('truncated.jpg'), { ...DEFAULTS, orientation: 6 });
+    expect(jpegLabels(r.bytes).slice(0, 3)).toEqual(['SOI', 'APP0', 'APP1:exif']);
+    expect(r.partial).toBe(true);
+  });
+
+  it('bad_length.jpg (damage before SOS) is still malformed', async () => {
+    const r = await stripMetadata(loadFixture('bad_length.jpg'));
+    expect(r).toMatchObject({ ok: false, error: 'malformed' });
+  });
+
+  it('a JPEG cut in the middle of a header segment is malformed', () => {
+    const clean = loadFixture('clean.jpg');
+    const dqt = walkJpeg(clean).parts.find((p) => p.label === 'DQT');
+    for (const cut of [dqt.offset + 1, dqt.offset + 3, dqt.offset + 10]) {
+      expect(() => stripJpeg(clean.subarray(0, cut), DEFAULTS)).toThrow(
+        expect.objectContaining({ code: 'malformed' }),
+      );
+    }
+  });
+
+  it('a JPEG cut right after its SOS header gets an EOI and nothing else', () => {
+    const clean = loadFixture('clean.jpg');
+    const sos = walkJpeg(clean).parts.find((p) => p.label === 'SOS');
+    const cut = clean.subarray(0, sos.offset + sos.length);
+    const r = stripJpeg(cut, DEFAULTS);
+    expect(r.bytes).toEqual(concat(cut, Uint8Array.of(0xff, 0xd9)));
   });
 });

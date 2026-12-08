@@ -143,7 +143,7 @@ describe('createEngine with a worker', () => {
       mimeType: 'image/jpeg',
     }));
     const engine = createEngine({ workerFactory: () => worker, reencode, logger: silent });
-    const { strip, verify } = await engine.clean(bufferOf('truncated.jpg'));
+    const { strip, verify } = await engine.clean(bufferOf('bad_length.jpg'));
     const reply = worker.replies.find((r) => r.reply.needsReencode);
     expect(reply.transfer).toContain(reply.reply.buffer);
     expect(reencode).toHaveBeenCalledWith(expect.any(Uint8Array), 'image/jpeg');
@@ -163,7 +163,7 @@ describe('createEngine with a worker', () => {
       reencode: pageReencode,
       logger: silent,
     });
-    const { strip } = await engine.clean(bufferOf('truncated.jpg'));
+    const { strip } = await engine.clean(bufferOf('bad_length.jpg'));
     expect(strip.method).toBe('reencode');
     expect(workerReencode).toHaveBeenCalled();
     expect(pageReencode).not.toHaveBeenCalled();
@@ -240,7 +240,7 @@ describe('createEngine fallback', () => {
       reencode,
       logger: silent,
     });
-    const { strip } = await engine.clean(bufferOf('truncated.jpg'));
+    const { strip } = await engine.clean(bufferOf('bad_length.jpg'));
     expect(strip.method).toBe('reencode');
   });
 });

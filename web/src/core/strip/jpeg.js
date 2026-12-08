@@ -14,6 +14,10 @@
  *   APP14 "Adobe"  keep (colour transform for CMYK/YCCK)
  *   APP15, COM     drop
  *   trailer        drop (motion-photo video, extra images, hidden data)
+ *
+ * Salvage: a JPEG that breaks only after the first SOS (cut-off scan data, no EOI) still
+ * has a complete, in-bounds header. Its metadata is removed the normal way, the rest of
+ * the file is copied as it is, and an EOI is added so viewers show the partial picture.
  */
 
 import { hasAsciiAt, walkJpeg } from '../walk.js';
@@ -26,6 +30,11 @@ import {
   wantsOrientation,
 } from './common.js';
 import { buildOrientationApp1, minimalOrientationValue } from './orientation.js';
+
+export const SALVAGE_WARNING =
+  'This file was already damaged. Its hidden data was removed, but the picture itself was incomplete before cleaning.';
+
+const EOI = Uint8Array.of(0xff, 0xd9);
 
 const JFIF_HEADER_LENGTH = 14; // "JFIF\0" + version(2) + units(1) + density(4) + thumb size(2)
 
@@ -125,12 +134,15 @@ function isOwnOrientationApp1(bytes, part, orientation) {
  *
  * @param {Uint8Array} bytes
  * @param {import('./common.js').FormatStripOptions} options
- * @returns {import('./common.js').FormatStripResult}
- * @throws {import('./errors.js').StripError} 'malformed' if the structure is broken
+ * @returns {import('./common.js').FormatStripResult}  `partial: true` when the file was salvaged
+ * @throws {import('./errors.js').StripError} 'malformed' if the damage is before the image data
  */
 export function stripJpeg(bytes, options) {
   const layout = walkJpeg(bytes);
-  requireWellFormed(layout);
+  // Every part the walker returned is inside the file, so if it got as far as SOS the
+  // whole header is known and safe to clean. Damage before SOS: nothing is safe to copy.
+  const salvage = layout.malformed && layout.parts.some((p) => p.label === 'SOS');
+  if (!salvage) requireWellFormed(layout);
 
   const out = new OutputBuilder();
   /** @type {import('./common.js').RemovedItem[]} */
@@ -175,6 +187,13 @@ export function stripJpeg(bytes, options) {
     }
   }
 
+  if (salvage) {
+    const last = /** @type {import('../walk.js').Part} */ (layout.parts.at(-1));
+    out.push(bytes.subarray(last.offset + last.length)); // the damaged rest, unchanged
+    const endsWithEoi = bytes.length >= 4 && bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9;
+    if (!endsWithEoi) out.push(EOI); // so viewers can show the partial picture
+    return { bytes: out.toBytes(), removed, kept, warnings: [SALVAGE_WARNING], partial: true };
+  }
   if (layout.trailer) addRemoved(removed, 'trailer', layout.trailer.length);
   return { bytes: out.toBytes(), removed, kept, warnings: [] };
 }

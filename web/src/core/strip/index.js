@@ -35,7 +35,7 @@ export { StripError };
  * @typedef {object} StripResult
  * @property {boolean} ok
  * @property {string} type  input type from detectType()
- * @property {'lossless'|'reencode'|'none'} method
+ * @property {'lossless'|'lossless-partial'|'reencode'|'none'} method
  * @property {Uint8Array|null} bytes  the cleaned file (a new array), null on failure
  * @property {string|null} mimeType  type of the cleaned file (a re-encoded HEIC is 'image/jpeg')
  * @property {number} originalSize
@@ -164,7 +164,8 @@ export async function stripMetadata(input, options = {}) {
     return {
       ok: true,
       type,
-      method: 'lossless',
+      // A salvaged damaged JPEG is still lossless: the scan data is copied as it is.
+      method: result.partial ? 'lossless-partial' : 'lossless',
       bytes: result.bytes,
       mimeType: MIME_TYPES[type],
       originalSize: bytes.length,

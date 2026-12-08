@@ -15,6 +15,14 @@ export const VERIFIED_TEXT = '✅ Verified clean: no personal data left';
 export const NOT_VERIFIED_TEXT = '⚠️ Some data could not be removed';
 export const LOSSLESS_TEXT = 'Lossless ✓ (image data untouched)';
 export const REENCODED_TEXT = 'Re-encoded ⚠️';
+export const SALVAGED_TEXT = 'Lossless (file was damaged) ⚠️';
+
+/** @type {Record<string, string>} */
+const METHOD_TEXT = {
+  lossless: LOSSLESS_TEXT,
+  'lossless-partial': SALVAGED_TEXT,
+  reencode: REENCODED_TEXT,
+};
 export const DAMAGED_MESSAGE = "This file is damaged and can't be cleaned safely.";
 export const GENERIC_FAILURE = 'Something went wrong while cleaning this file.';
 
@@ -162,11 +170,7 @@ export function renderCleanDone(doc, { strip, verify, before, fileName, onDownlo
     facts.append(el(doc, 'dt', term), el(doc, 'dd', value, cls));
   };
   fact('Size', sizeChangeText(strip.originalSize, strip.cleanedSize), 'size-change');
-  fact(
-    'Method',
-    strip.method === 'lossless' ? LOSSLESS_TEXT : REENCODED_TEXT,
-    `method method-${strip.method}`,
-  );
+  fact('Method', METHOD_TEXT[strip.method] ?? REENCODED_TEXT, `method method-${strip.method}`);
   element.append(facts);
 
   for (const warning of strip.warnings) element.append(el(doc, 'p', warning, 'message warning'));

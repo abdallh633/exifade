@@ -61,3 +61,14 @@ One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT
 - Fixed a Step 06 bug found in the real browser: the canvas re-encoder called an unbound `createImageBitmap` ("Illegal invocation").
 - Focus fixes: "Clear all" → drop zone; opening the fields table, the map or a clean result moves focus into it.
 - Tests: web 617/617, CLI 151/151. Lint, Prettier, ruff and the build are clean. All 7 manual checks were done in dev **and** in the production preview.
+
+## Step 08 — Python CLI + damaged-JPEG salvage ✅ (2026-12-08)
+- **Web salvage:** a JPEG that breaks only after SOS (`truncated.jpg`) is now cleaned losslessly. The header metadata is removed, the cut-off scan data is copied unchanged and `FF D9` is added. The method is `lossless-partial` and the card shows "Lossless (file was damaged) ⚠️". Damage before SOS stays `malformed`. `fixtures/stripped/truncated.jpg` was added.
+- **CLI** (`cli/metascrub_cli/`): a Python port of the web core: walkers, scanner, TIFF guard, reader (Pillow for EXIF, own IPTC, defusedxml XMP, PNG text with a 100 KB inflate cap), risk engine, lossless strippers (with salvage) and verify. Plus the `scan` / `clean` / `version` commands with rich output, `--json`, exit codes 0/1/2, the 200 MB limit and the never-overwrite rules.
+- **Parity:**
+  - `npm run export-risk` → `fixtures/expected_risk.json`; the Python result is identical for all 20 fixtures (score, level, finding ids, evidence, counts, field keys).
+  - The Python strip output is byte-identical to `fixtures/stripped/` (17 files).
+  - Field names come from exifr's tables (`npm run export-tag-names` → `cli/metascrub_cli/data/tag_names.json`).
+  - The rules are copied into the package by `cli/scripts/sync_rules.py`.
+  - CI checks all of these for staleness.
+- Tests: web 622/622, CLI 372/372. Lint, Prettier, ruff and the build are clean. Installed into a fresh venv outside the repo, it works with the packaged rules.

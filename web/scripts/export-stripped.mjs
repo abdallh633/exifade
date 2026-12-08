@@ -1,6 +1,6 @@
 /**
- * Write the stripped version of every valid fixture to fixtures/stripped/, using the
- * default options. The Python test (cli/tests/test_stripped_pixels.py) decodes these with
+ * Write the stripped version of every valid fixture (and of damaged ones that can be
+ * salvaged) to fixtures/stripped/, using the default options. The Python test (cli/tests/test_stripped_pixels.py) decodes these with
  * Pillow and checks that not one pixel changed. CI re-runs this and fails on any diff.
  *
  * Usage: npm run export-stripped
@@ -20,9 +20,10 @@ for (const name of fs.readdirSync(OUT)) fs.rmSync(path.join(OUT, name));
 
 let failures = 0;
 for (const [name, info] of Object.entries(expected)) {
-  if (!info.valid) continue;
   const input = new Uint8Array(fs.readFileSync(path.join(FIXTURES, 'images', name)));
   const result = await stripMetadata(input);
+  // Damaged fixtures are exported only if they can be salvaged (truncated.jpg).
+  if (!info.valid && !result.ok) continue;
   if (!result.ok || !result.bytes) {
     console.error(`FAILED ${name}: ${result.error} ${result.message}`);
     failures += 1;

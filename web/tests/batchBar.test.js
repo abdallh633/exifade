@@ -67,14 +67,14 @@ describe('batch bar', () => {
   });
 
   it('skips already-clean cards and keeps going after a failure', async () => {
-    const { list, $ } = await setup(['gps_full.jpg', 'truncated.jpg', 'gps_only.jpg']);
+    const { list, $ } = await setup(['gps_full.jpg', 'bad_length.jpg', 'gps_only.jpg']);
     await list.cards[0].clean();
     engine.clean.mockClear();
     $('.clean-all').click();
     await vi.waitFor(() => expect($('.batch-status').textContent).toMatch(/^Cleaned/));
     expect(engine.clean).toHaveBeenCalledTimes(2);
     expect($('.batch-status').textContent).toBe(
-      'Cleaned 1 file. 1 file could not be cleaned: truncated.jpg. 1 file was already clean.',
+      'Cleaned 1 file. 1 file could not be cleaned: bad_length.jpg. 1 file was already clean.',
     );
   });
 
@@ -91,7 +91,7 @@ describe('batch bar', () => {
     const { list, zip, $ } = await setup([
       'gps_full.jpg',
       'gps_full.jpg',
-      'truncated.jpg',
+      'bad_length.jpg',
       'gps_only.jpg',
     ]);
     await list.cards[0].clean();

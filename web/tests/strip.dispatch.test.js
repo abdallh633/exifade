@@ -15,7 +15,6 @@ const fakeReencode = vi.fn(async () => ({ bytes: Uint8Array.of(1, 2, 3), mimeTyp
 
 describe('stripMetadata: bad input never throws', () => {
   it.each([
-    ['truncated.jpg', 'malformed'],
     ['bad_length.jpg', 'malformed'],
     ['garbage.jpg', 'unsupported'],
     ['not_image.txt', 'unsupported'],
@@ -44,7 +43,7 @@ describe('stripMetadata: bad input never throws', () => {
 describe('stripMetadata: re-encode fallback', () => {
   it('uses the injected re-encoder for a damaged JPEG and warns', async () => {
     fakeReencode.mockClear();
-    const r = await stripMetadata(loadFixture('truncated.jpg'), { reencode: fakeReencode });
+    const r = await stripMetadata(loadFixture('bad_length.jpg'), { reencode: fakeReencode });
     expect(fakeReencode).toHaveBeenCalledWith(expect.any(Uint8Array), 'image/jpeg');
     expect(r).toMatchObject({
       ok: true,
@@ -75,7 +74,7 @@ describe('stripMetadata: re-encode fallback', () => {
     const failing = async () => {
       throw new StripError('unsupported', DECODE_ERROR_MESSAGE);
     };
-    const damaged = await stripMetadata(loadFixture('truncated.jpg'), { reencode: failing });
+    const damaged = await stripMetadata(loadFixture('bad_length.jpg'), { reencode: failing });
     expect(damaged).toMatchObject({ ok: false, error: 'malformed', method: 'none' });
     const heic = concat(Uint8Array.of(0, 0, 0, 24), ascii('ftypheic'), new Uint8Array(12));
     const r = await stripMetadata(heic, { reencode: failing });

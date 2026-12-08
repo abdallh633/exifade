@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "export-stripped": "node scripts/export-stripped.mjs"
+    "export-stripped": "node scripts/export-stripped.mjs",
+    "export-risk": "node scripts/export-risk.mjs",
+    "export-tag-names": "node scripts/export-tag-names.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

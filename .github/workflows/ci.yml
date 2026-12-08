@@ -25,10 +25,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      # The committed stripped fixtures must match what the current code produces.
+      # The committed web outputs (stripped fixtures, risk results, exifr tag names) must
+      # match what the current code produces: the CLI parity tests compare against them.
       - run: npm run export-stripped
-      - run: git diff --exit-code -- ../fixtures/stripped
-      - run: test -z "$(git status --porcelain -- ../fixtures/stripped)"
+      - run: npm run export-risk
+      - run: npm run export-tag-names
+      - run: git diff --exit-code -- ../fixtures/stripped ../fixtures/expected_risk.json ../cli/metascrub_cli/data/tag_names.json
+      - run: test -z "$(git status --porcelain -- ../fixtures/stripped ../fixtures/expected_risk.json ../cli/metascrub_cli/data)"
 
   cli:
     name: CLI (ruff, pytest)
@@ -41,6 +44,8 @@ jobs:
           cache: pip
           cache-dependency-path: cli/pyproject.toml
       - run: pip install -e "cli[dev]"
+      # The packaged rules must be an exact copy of shared/rules.json.
+      - run: python cli/scripts/sync_rules.py --check
       - run: ruff check cli fixtures
       - run: ruff format --check cli fixtures
       - run: pytest cli

@@ -685,7 +685,8 @@
   margin: 0;
 }
 
-.method-reencode {
+.method-reencode,
+.method-lossless-partial {
   color: var(--warning-fg);
   font-weight: 600;
 }

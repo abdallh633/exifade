@@ -1,0 +1,557 @@
+{
+  "bad_length.jpg": {
+    "assessable": false,
+    "score": 0,
+    "level": null,
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "clean.jpg": {
+    "assessable": true,
+    "score": 0,
+    "level": "low",
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "clean.png": {
+    "assessable": true,
+    "score": 0,
+    "level": "low",
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "clean.webp": {
+    "assessable": true,
+    "score": 0,
+    "level": "low",
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "device_only.jpg": {
+    "assessable": true,
+    "score": 8,
+    "level": "medium",
+    "findings": [
+      {
+        "id": "device-model",
+        "severity": "medium",
+        "evidence": "FakeCam +1 more"
+      },
+      {
+        "id": "software",
+        "severity": "low",
+        "evidence": "FakeEditor 2.0"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 1
+    },
+    "fieldKeys": [
+      "ifd0:Make",
+      "ifd0:Model",
+      "ifd0:Software"
+    ]
+  },
+  "exif.webp": {
+    "assessable": true,
+    "score": 80,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      },
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User"
+      },
+      {
+        "id": "device-model",
+        "severity": "medium",
+        "evidence": "FakeCam +1 more"
+      },
+      {
+        "id": "edit-history",
+        "severity": "low",
+        "evidence": "parseType: Resource; action: saved; when: 2024-05-01 14:40:00; software… +1 more"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 1,
+      "medium": 1,
+      "low": 1
+    },
+    "fieldKeys": [
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSVersionID",
+      "ifd0:Make",
+      "ifd0:Model",
+      "xmp:CreatorTool",
+      "xmp:History",
+      "xmp:creator"
+    ]
+  },
+  "garbage.jpg": {
+    "assessable": false,
+    "score": 0,
+    "level": null,
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "gps_full.jpg": {
+    "assessable": true,
+    "score": 100,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      },
+      {
+        "id": "device-serial",
+        "severity": "high",
+        "evidence": "SN-TEST-0001 +2 more"
+      },
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User +1 more"
+      },
+      {
+        "id": "gps-extra",
+        "severity": "high",
+        "evidence": "35 m +2 more"
+      },
+      {
+        "id": "embedded-thumbnail",
+        "severity": "medium",
+        "evidence": "2.1 KB"
+      },
+      {
+        "id": "capture-time",
+        "severity": "medium",
+        "evidence": "2024-05-01 14:32:10"
+      },
+      {
+        "id": "device-model",
+        "severity": "medium",
+        "evidence": "FakeCam +1 more"
+      },
+      {
+        "id": "software",
+        "severity": "low",
+        "evidence": "FakeEditor 2.0"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 3,
+      "medium": 3,
+      "low": 1
+    },
+    "fieldKeys": [
+      "exif:BodySerialNumber",
+      "exif:DateTimeOriginal",
+      "exif:ImageUniqueID",
+      "exif:LensSerialNumber",
+      "gps:GPSAltitude",
+      "gps:GPSAltitudeRef",
+      "gps:GPSDateStamp",
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSTimeStamp",
+      "gps:GPSVersionID",
+      "ifd0:Artist",
+      "ifd0:Copyright",
+      "ifd0:Make",
+      "ifd0:Model",
+      "ifd0:Software"
+    ]
+  },
+  "gps_only.jpg": {
+    "assessable": true,
+    "score": 50,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": [
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSVersionID"
+    ]
+  },
+  "jpeg_trailer.jpg": {
+    "assessable": true,
+    "score": 65,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      },
+      {
+        "id": "hidden-trailer",
+        "severity": "high",
+        "evidence": "19 bytes"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 1,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": [
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSVersionID"
+    ]
+  },
+  "not_image.txt": {
+    "assessable": false,
+    "score": 0,
+    "level": null,
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "orientation_6.jpg": {
+    "assessable": true,
+    "score": 50,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": [
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSVersionID",
+      "ifd0:Orientation"
+    ]
+  },
+  "png_as_jpg.jpg": {
+    "assessable": true,
+    "score": 0,
+    "level": "low",
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "png_trailer.png": {
+    "assessable": true,
+    "score": 15,
+    "level": "high",
+    "findings": [
+      {
+        "id": "hidden-trailer",
+        "severity": "high",
+        "evidence": "19 bytes"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": []
+  },
+  "text_chunks.png": {
+    "assessable": true,
+    "score": 86,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      },
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User"
+      },
+      {
+        "id": "capture-time",
+        "severity": "medium",
+        "evidence": "2024-05-01 14:32:10"
+      },
+      {
+        "id": "comment-text",
+        "severity": "medium",
+        "evidence": "private note"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 1,
+      "medium": 2,
+      "low": 0
+    },
+    "fieldKeys": [
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSVersionID",
+      "png-text:Author",
+      "png-text:Comment",
+      "png-time:tIME"
+    ]
+  },
+  "truncated.jpg": {
+    "assessable": true,
+    "score": 100,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      },
+      {
+        "id": "device-serial",
+        "severity": "high",
+        "evidence": "SN-TEST-0001 +2 more"
+      },
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User +1 more"
+      },
+      {
+        "id": "gps-extra",
+        "severity": "high",
+        "evidence": "35 m +2 more"
+      },
+      {
+        "id": "embedded-thumbnail",
+        "severity": "medium",
+        "evidence": "2.1 KB"
+      },
+      {
+        "id": "capture-time",
+        "severity": "medium",
+        "evidence": "2024-05-01 14:32:10"
+      },
+      {
+        "id": "device-model",
+        "severity": "medium",
+        "evidence": "FakeCam +1 more"
+      },
+      {
+        "id": "software",
+        "severity": "low",
+        "evidence": "FakeEditor 2.0"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 3,
+      "medium": 3,
+      "low": 1
+    },
+    "fieldKeys": [
+      "exif:BodySerialNumber",
+      "exif:DateTimeOriginal",
+      "exif:ImageUniqueID",
+      "exif:LensSerialNumber",
+      "gps:GPSAltitude",
+      "gps:GPSAltitudeRef",
+      "gps:GPSDateStamp",
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSTimeStamp",
+      "gps:GPSVersionID",
+      "ifd0:Artist",
+      "ifd0:Copyright",
+      "ifd0:Make",
+      "ifd0:Model",
+      "ifd0:Software"
+    ]
+  },
+  "with_comment.jpg": {
+    "assessable": true,
+    "score": 8,
+    "level": "medium",
+    "findings": [
+      {
+        "id": "comment-text",
+        "severity": "medium",
+        "evidence": "secret comment"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 0
+    },
+    "fieldKeys": [
+      "comment:Comment"
+    ]
+  },
+  "with_icc.jpg": {
+    "assessable": true,
+    "score": 50,
+    "level": "critical",
+    "findings": [
+      {
+        "id": "gps-location",
+        "severity": "critical",
+        "evidence": "48.8584, 2.2945"
+      }
+    ],
+    "counts": {
+      "critical": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": [
+      "gps:GPSLatitude",
+      "gps:GPSLatitudeRef",
+      "gps:GPSLongitude",
+      "gps:GPSLongitudeRef",
+      "gps:GPSVersionID"
+    ]
+  },
+  "with_iptc.jpg": {
+    "assessable": true,
+    "score": 35,
+    "level": "high",
+    "findings": [
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User"
+      },
+      {
+        "id": "iptc-location",
+        "severity": "high",
+        "evidence": "Paris +1 more"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 2,
+      "medium": 0,
+      "low": 0
+    },
+    "fieldKeys": [
+      "iptc:By-line",
+      "iptc:City",
+      "iptc:Country"
+    ]
+  },
+  "with_xmp.jpg": {
+    "assessable": true,
+    "score": 25,
+    "level": "high",
+    "findings": [
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User"
+      },
+      {
+        "id": "edit-history",
+        "severity": "low",
+        "evidence": "parseType: Resource; action: saved; when: 2024-05-01 14:40:00; software… +1 more"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "low": 1
+    },
+    "fieldKeys": [
+      "xmp:CreatorTool",
+      "xmp:History",
+      "xmp:creator"
+    ]
+  }
+}

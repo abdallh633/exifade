@@ -9,6 +9,7 @@ import {
   LOSSLESS_TEXT,
   NOT_VERIFIED_TEXT,
   REENCODED_TEXT,
+  SALVAGED_TEXT,
   VERIFIED_TEXT,
   displayLabel,
   failureMessage,
@@ -182,9 +183,20 @@ describe('Clean on the card', () => {
     expect(texts(card.element, '.clean-result .message.warning')).toEqual([REENCODE_WARNING]);
   });
 
+  it('truncated.jpg is salvaged: "file was damaged" label, warning, verified clean', async () => {
+    const card = await fixtureCard('truncated.jpg', { engine: fakeEngine() });
+    await card.clean();
+    expect(card.state).toBe('done');
+    expect($(card.element, '.method').textContent).toBe(SALVAGED_TEXT);
+    expect($(card.element, '.method').classList).toContain('method-lossless-partial');
+    expect(texts(card.element, '.clean-result .message.warning')[0]).toMatch(/already damaged/);
+    expect($(card.element, '.verify-badge.verified')).not.toBeNull();
+    expect(card.cleaned.fileName).toBe('truncated_clean.jpg');
+  });
+
   it('the failed path: friendly message + Try again, which cleans again', async () => {
     const engine = fakeEngine();
-    const card = await fixtureCard('truncated.jpg', { engine });
+    const card = await fixtureCard('bad_length.jpg', { engine });
     const outcome = await card.clean();
     expect(outcome).toEqual({ ok: false, error: DAMAGED_MESSAGE });
     expect(card.state).toBe('failed');
