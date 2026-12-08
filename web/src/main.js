@@ -1,8 +1,10 @@
 import './styles/variables.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/sections.css';
 // Last, so its phone-size overrides win over the component styles.
 import './styles/layout.css';
+import './styles/print.css';
 import rules from '../../shared/rules.json';
 import { formatSize } from './core/format.js';
 import { createBatchBar } from './ui/batchBar.js';
@@ -10,48 +12,27 @@ import { createDropzone } from './ui/dropzone.js';
 import { createErrorCard, createFileCard } from './ui/fileCard.js';
 import { createFileList } from './ui/fileList.js';
 import { createOptionsPanel, createOptionsStore } from './ui/options.js';
+import { createEmptyState, createSampleButton } from './ui/sample.js';
 import { createSummaryBar } from './ui/summaryBar.js';
+import { initThemeToggle } from './ui/theme.js';
 import { createEngine } from './ui/workerClient.js';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
-const REPO_URL = 'https://github.com/abdallh633/metascrub';
 
+// The page shell (top bar, sections, footer) is static HTML in index.html.
 const app = /** @type {HTMLElement} */ (document.querySelector('#app'));
-
-/** Top bar: logo and a plain link to the source (a link, not a request). */
-function renderTopBar() {
-  const bar = document.createElement('header');
-  bar.className = 'topbar';
-  const logo = document.createElement('p');
-  logo.className = 'logo';
-  logo.textContent = '🛡️ MetaScrub';
-  const link = document.createElement('a');
-  link.href = REPO_URL;
-  link.className = 'topbar-link';
-  link.textContent = 'GitHub ↗';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  bar.append(logo, link);
-  return bar;
-}
-
-function renderHero() {
-  const hero = document.createElement('section');
-  hero.className = 'hero';
-  const title = document.createElement('h1');
-  title.textContent = 'See what your photos secretly reveal.';
-  const promise = document.createElement('p');
-  promise.className = 'hero-promise';
-  promise.textContent = '🔒 Everything happens on your device. No uploads.';
-  hero.append(title, promise);
-  return hero;
-}
+initThemeToggle({
+  button: /** @type {HTMLButtonElement} */ (document.querySelector('#theme-toggle')),
+});
+const version = document.querySelector('#app-version');
+if (version) version.textContent = `v${__APP_VERSION__}`;
 
 // Reading, cleaning and verifying run in a Web Worker (or on the page if it can't start).
 const engine = createEngine();
 const options = createOptionsStore();
 const optionsPanel = createOptionsPanel({ store: options });
 optionsPanel.hidden = true;
+const emptyState = createEmptyState();
 
 const batch = createBatchBar({ getCards: () => list.cards });
 const summary = createSummaryBar({
@@ -68,6 +49,7 @@ const list = createFileList({
     summary.update(cards);
     batch.update();
     optionsPanel.hidden = cards.length === 0;
+    emptyState.hidden = cards.length > 0;
   },
 });
 const onRemove = (/** @type {import('./ui/fileCard.js').Card} */ card) => list.remove(card);
@@ -77,11 +59,18 @@ options.subscribe((current) => {
   batch.update();
 });
 
+/** Bring the first result into view (smoothly, unless the visitor asked for less motion). */
+function scrollToResults(/** @type {HTMLElement} */ element) {
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  element.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+}
+
 /**
  * Read each file locally and show a card. Nothing is sent anywhere.
  * @param {File[]} files
  */
 async function handleFiles(files) {
+  let scroll = list.cards.length === 0;
   for (const file of files) {
     if (file.size > MAX_FILE_BYTES) {
       list.add(
@@ -91,34 +80,44 @@ async function handleFiles(files) {
           onRemove,
         }),
       );
-      continue;
+    } else {
+      try {
+        // The buffer is handed to the worker (not copied); cleaning reads the file again.
+        const { result, report } = await engine.analyze(await file.arrayBuffer());
+        list.add(
+          createFileCard({
+            name: file.name,
+            size: file.size,
+            result,
+            report,
+            categories: rules.categories,
+            file,
+            onRemove,
+            engine,
+            getOptions: options.get,
+            onStateChange: () => batch.update(),
+          }),
+        );
+      } catch {
+        list.add(
+          createErrorCard({ name: file.name, message: 'This file could not be opened.', onRemove }),
+        );
+      }
     }
-    try {
-      // The buffer is handed to the worker (not copied); cleaning reads the file again.
-      const { result, report } = await engine.analyze(await file.arrayBuffer());
-      list.add(
-        createFileCard({
-          name: file.name,
-          size: file.size,
-          result,
-          report,
-          categories: rules.categories,
-          file,
-          onRemove,
-          engine,
-          getOptions: options.get,
-          onStateChange: () => batch.update(),
-        }),
-      );
-    } catch {
-      list.add(
-        createErrorCard({ name: file.name, message: 'This file could not be opened.', onRemove }),
-      );
+    if (scroll) {
+      scroll = false;
+      const first = list.cards[0];
+      if (first) scrollToResults(first.element);
     }
   }
 }
 
-const hero = renderHero();
-hero.append(createDropzone({ onFiles: handleFiles }));
-app.append(hero, optionsPanel, summary.element, list.element);
-app.before(renderTopBar());
+app.append(
+  createDropzone({ onFiles: handleFiles }),
+  createSampleButton({ onFiles: handleFiles, baseUrl: import.meta.env.BASE_URL }),
+  emptyState,
+  optionsPanel,
+  summary.live,
+  summary.element,
+  list.element,
+);

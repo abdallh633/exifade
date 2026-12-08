@@ -12,6 +12,7 @@ import { scanContainers } from './scan.js';
 import { canonicalKey } from './fieldKeys.js';
 import { sanitizeTiff } from './tiff.js';
 import { formatDateText, formatGpsTime, formatValue } from './format.js';
+import { MAX_INFLATED_BYTES, inflateCapped } from './inflate.js';
 
 /**
  * @typedef {object} Field
@@ -105,6 +106,7 @@ const EXIFR_OPTIONS = {
 
 const XMP_HEADER_LENGTH = 'http://ns.adobe.com/xap/1.0/\0'.length;
 const MAX_TEXT_BYTES = 100_000; // longer text values are cut before decoding
+const COMPRESSED_PLACEHOLDER = 'compressed text chunk';
 
 /** @param {unknown} v @returns {v is Record<string, unknown>} */
 function isPlainObject(v) {
@@ -314,16 +316,36 @@ function commentField(data) {
 }
 
 /**
- * Read a PNG text chunk (tEXt, zTXt or iTXt).
- * tEXt: keyword \0 text (Latin-1)
- * zTXt: keyword \0 method compressed-text
- * iTXt: keyword \0 compressed-flag method language \0 translated-keyword \0 text (UTF-8)
+ * Inflate a compressed text chunk with the 100 KB cap (see inflate.js).
+ * @param {Uint8Array} data  zlib data
+ * @param {string[]} notes
+ * @param {string} keyword
+ * @returns {Promise<Uint8Array|null>} null when it can't be inflated
+ */
+async function inflateText(data, notes, keyword) {
+  const result = await inflateCapped(data, MAX_INFLATED_BYTES);
+  if (!result) {
+    notes.push(`PNG text chunk "${keyword}" could not be decompressed`);
+    return null;
+  }
+  if (result.truncated) {
+    notes.push(`PNG text chunk "${keyword}" is longer than ${MAX_INFLATED_BYTES} bytes; cut`);
+  }
+  return result.bytes;
+}
+
+/**
+ * Read a PNG text chunk (tEXt, zTXt or iTXt). Compressed text is inflated (at most
+ * 100 KB); if that fails the field shows "compressed text chunk".
+ * tEXt: keyword   text (Latin-1)
+ * zTXt: keyword   method compressed-text (Latin-1)
+ * iTXt: keyword   compressed-flag method language   translated-keyword   text (UTF-8)
  * @param {string} type
  * @param {Uint8Array} data
  * @param {string[]} notes
- * @returns {Field|null}
+ * @returns {Promise<Field|null>}
  */
-function pngTextField(type, data, notes) {
+async function pngTextField(type, data, notes) {
   const nul = data.indexOf(0);
   if (nul < 1 || nul > 79) {
     notes.push(`PNG ${type} chunk has no valid keyword`);
@@ -335,19 +357,25 @@ function pngTextField(type, data, notes) {
     return makeField('png-text', keyword, text);
   }
   if (type === 'zTXt') {
-    return makeField('png-text', keyword, null, 'compressed text chunk');
+    const inflated = await inflateText(data.subarray(nul + 2), notes, keyword);
+    if (!inflated) return makeField('png-text', keyword, null, COMPRESSED_PLACEHOLDER);
+    return makeField('png-text', keyword, latin1(inflated));
   }
   // iTXt
   const compressed = data[nul + 1] === 1;
-  if (compressed) return makeField('png-text', keyword, null, 'compressed text chunk');
   const langEnd = data.indexOf(0, nul + 3);
   const transEnd = langEnd === -1 ? -1 : data.indexOf(0, langEnd + 1);
   if (transEnd === -1) {
     notes.push(`PNG iTXt chunk "${keyword}" is cut off`);
     return null;
   }
-  const text = utf8(data.subarray(transEnd + 1, transEnd + 1 + MAX_TEXT_BYTES));
-  return makeField('png-text', keyword, text);
+  let body = data.subarray(transEnd + 1);
+  if (compressed) {
+    const inflated = await inflateText(body, notes, keyword);
+    if (!inflated) return makeField('png-text', keyword, null, COMPRESSED_PLACEHOLDER);
+    body = inflated;
+  }
+  return makeField('png-text', keyword, utf8(body.subarray(0, MAX_TEXT_BYTES)));
 }
 
 /**
@@ -517,9 +545,9 @@ async function readInto(bytes, type, result) {
     const data = blockData(bytes, block);
     let field = null;
     if (block.label === 'COM') field = commentField(data);
-    else if (block.label === 'PNG:tEXt') field = pngTextField('tEXt', data, notes);
-    else if (block.label === 'PNG:zTXt') field = pngTextField('zTXt', data, notes);
-    else if (block.label === 'PNG:iTXt') field = pngTextField('iTXt', data, notes);
+    else if (block.label === 'PNG:tEXt') field = await pngTextField('tEXt', data, notes);
+    else if (block.label === 'PNG:zTXt') field = await pngTextField('zTXt', data, notes);
+    else if (block.label === 'PNG:iTXt') field = await pngTextField('iTXt', data, notes);
     else if (block.label === 'PNG:tIME') field = pngTimeField(data);
     if (field) result.fields.push(field);
   }

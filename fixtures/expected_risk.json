@@ -102,7 +102,7 @@
       {
         "id": "edit-history",
         "severity": "low",
-        "evidence": "parseType: Resource; action: saved; when: 2024-05-01 14:40:00; software… +1 more"
+        "evidence": "saved with FakeEditor 2.0 (2024-05-01) +1 more"
       }
     ],
     "counts": {
@@ -539,7 +539,7 @@
       {
         "id": "edit-history",
         "severity": "low",
-        "evidence": "parseType: Resource; action: saved; when: 2024-05-01 14:40:00; software… +1 more"
+        "evidence": "saved with FakeEditor 2.0 (2024-05-01) +1 more"
       }
     ],
     "counts": {
@@ -552,6 +552,33 @@
       "xmp:CreatorTool",
       "xmp:History",
       "xmp:creator"
+    ]
+  },
+  "ztxt.png": {
+    "assessable": true,
+    "score": 28,
+    "level": "high",
+    "findings": [
+      {
+        "id": "person-name",
+        "severity": "high",
+        "evidence": "Test User"
+      },
+      {
+        "id": "comment-text",
+        "severity": "medium",
+        "evidence": "compressed secret"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 1,
+      "low": 0
+    },
+    "fieldKeys": [
+      "png-text:Author",
+      "png-text:Comment"
     ]
   }
 }

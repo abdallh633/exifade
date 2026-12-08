@@ -88,17 +88,24 @@ describe('summary bar', () => {
     );
   });
 
-  it('is shown only for 2+ files, with the highest level and aria-live', async () => {
+  it('is shown only for 2+ files, with the highest level and a live region', async () => {
     const { list, summary } = page();
     const bar = summary.element;
     expect(bar.hidden).toBe(true);
-    expect(bar.querySelector('[aria-live="polite"]')).not.toBeNull();
+    // The live region is outside the hidden bar and exists (empty) from the start, so the
+    // first "2 photos" is announced.
+    const live = summary.live;
+    expect(live.getAttribute('aria-live')).toBe('polite');
+    expect(live.getAttribute('role')).toBe('status');
+    expect(bar.contains(live)).toBe(false);
+    expect(live.textContent).toBe('');
 
     list.add(await fixtureCard('clean.jpg'));
     expect(bar.hidden).toBe(true);
     list.add(await fixtureCard('with_xmp.jpg'));
     expect(bar.hidden).toBe(false);
     expect(bar.querySelector('.summary-text').textContent).toBe('2 photos');
+    expect(live.textContent).toBe('2 photos');
     expect(bar.querySelector('.level-chip').textContent).toBe('HIGH');
 
     list.add(await fixtureCard('not_image.txt'));

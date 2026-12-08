@@ -107,3 +107,47 @@ def test_compressed_itxt_is_decompressed() -> None:
     payload = b"Comment\x00\x01\x00en\x00\x00" + zlib.compress("café note".encode())
     fields = {f.key: f for f in read_metadata(_png((b"iTXt", payload))).fields}
     assert fields["Comment"].value == "café note"
+
+
+def test_xmp_editing_events_are_short_text() -> None:
+    from metascrub_cli.format import format_value
+
+    event = {
+        "parseType": "Resource",
+        "action": "saved",
+        "when": "2024-05-01T14:40:00",
+        "softwareAgent": "FakeEditor 2.0",
+        "changed": "/",
+    }
+    assert format_value(event) == "saved with FakeEditor 2.0 (2024-05-01)"
+    assert format_value({"action": "saved", "when": "2024-05-01T14:40:00"}) == "saved (2024-05-01)"
+    assert format_value({"softwareAgent": "FakeEditor 2.0"}) == "FakeEditor 2.0"
+    assert format_value({"action": "created"}) == "created"
+    assert format_value({"parseType": "Resource", "name": "x", "size": 2}) == "name: x; size: 2"
+    assert (
+        format_value([event, {"action": "converted", "softwareAgent": "Other"}])
+        == "saved with FakeEditor 2.0 (2024-05-01), converted with Other"
+    )
+
+
+def test_ztxt_fixture_is_inflated() -> None:
+    fields = {f.key: f for f in read_metadata(fixture_bytes("ztxt.png")).fields}
+    assert fields["Comment"].value == "compressed secret"
+    assert fields["Author"].value == "Test User"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        zlib.compress(b"hello") + b"junk",  # bytes after the end of the stream
+        zlib.compress(b"hello")[:-3],  # cut off
+        b"\x01\x02\x03\x04",  # not zlib
+    ],
+)
+def test_bad_compressed_text_shows_the_placeholder(payload: bytes) -> None:
+    field = next(
+        f
+        for f in read_metadata(_png((b"zTXt", b"Comment\x00\x00" + payload))).fields
+        if f.key == "Comment"
+    )
+    assert field.value is None and field.display == "compressed text chunk"

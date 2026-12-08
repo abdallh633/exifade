@@ -3,7 +3,7 @@
  * when the browser allows it; otherwise the defaults are used.
  */
 
-import { el, uniqueId } from './dom.js';
+import { el, iconEl, uniqueId } from './dom.js';
 
 export const OPTIONS_KEY = 'metascrub.options.v1';
 
@@ -104,7 +104,7 @@ export function createOptionsPanel({ store, doc = document }) {
   const details = /** @type {HTMLDetailsElement} */ (
     el(doc, 'details', undefined, 'options-panel')
   );
-  details.append(el(doc, 'summary', '⚙️ Cleaning options'));
+  details.append(iconEl(doc, 'summary', '⚙️ Cleaning options'));
   const current = store.get();
   for (const { key, label, hint } of FIELDS) {
     const id = uniqueId('option');

@@ -72,3 +72,35 @@ One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT
   - The rules are copied into the package by `cli/scripts/sync_rules.py`.
   - CI checks all of these for staleness.
 - Tests: web 622/622, CLI 372/372. Lint, Prettier, ruff and the build are clean. Installed into a fresh venv outside the repo, it works with the packaged rules.
+
+## Step 09 — Polish, accessibility & security hardening ✅ (2026-12-08)
+- **Parity fixes:**
+  - The web now inflates PNG `zTXt` / compressed `iTXt` (DecompressionStream, 100 KB cap, `core/inflate.js`). New fixture: `ztxt.png`.
+  - XMP editing history shows as `saved with FakeEditor 2.0 (2024-05-01)` on both web and CLI (documented in `shared/RULES.md`).
+  - The CLI README pre-commit example uses `types_or`.
+- **Design:**
+  - Own shield logo (favicon + top bar) and an `apple-touch-icon`.
+  - A sticky slim top bar and a dark-mode toggle (Auto → Light → Dark). The theme is set before the first paint by the external `public/theme-init.js`.
+  - "No photo handy? Try a sample" (`public/sample.jpg` = `gps_full.jpg`).
+  - An empty-state strip, smooth scroll to results, and fade/pop animations only without reduced motion.
+  - A print stylesheet.
+  - Static sections: How it works (JPEG diagram), Why it matters, Your privacy, FAQ, and a footer with the version (Vite `define`).
+- **Accessibility:**
+  - The summary live region exists from page load.
+  - A skip link, `aria-hidden` on all decorative emoji, and a single `h1`.
+  - The clean button's name now starts with its visible text.
+  - Light accent `#0969da` and grey level `#57606a` for ≥ 4.5:1 contrast.
+  - axe finds 0 serious/critical issues in the empty, results, cleaned and dark states.
+- **Security:**
+  - A strict CSP meta tag in the production build (`web/csp.config.js`). **Nothing loosened**: 0 violations incl. Leaflet.
+  - Trusted Types was tried and left out (it blocks `new Worker(url)` and Leaflet's own `innerHTML`).
+  - ESLint bans `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`DOMParser`/eval in `src/`.
+  - `npm audit --omit=dev` and `pip-audit` are clean and both run in CI. Added `.github/dependabot.yml`.
+- **E2E:**
+  - Playwright (Chromium) with 8 tests in `web/e2e/` against the production build.
+  - Every test fails on a CSP violation, a console error or a foreign request.
+  - Tests prove no request bodies and no other origins; OSM tiles are answered locally.
+  - A new CI `e2e` job uploads the report on failure.
+- **Lighthouse 12.8.2** (production preview): desktop and mobile both 100/100/100/100. Meta description, Open Graph tags (1200×630 `og-image.png`) and `robots.txt` added.
+- **Screenshots:** 9 screenshots in `docs/screenshots/` (`npm run screenshots`).
+- Tests: web 656/656, e2e 8/8 (32/32 with `--repeat-each=4`), CLI 392/392. Lint, Prettier, ruff and the build are clean; parity and export checks unchanged.

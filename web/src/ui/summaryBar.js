@@ -56,7 +56,12 @@ export function createSummaryBar({ onClearAll, extra, doc = document }) {
   element.setAttribute('aria-label', 'Summary of all photos');
   element.hidden = true;
   const text = el(doc, 'p', '', 'summary-text');
-  text.setAttribute('aria-live', 'polite');
+  // The live region sits outside the bar: the bar is hidden until there are 2 photos, and
+  // a region that appears together with its text is often not announced. So it exists
+  // (empty) from page load, and main.js puts it in the page right away.
+  const live = el(doc, 'p', '', 'visually-hidden summary-live');
+  live.setAttribute('role', 'status');
+  live.setAttribute('aria-live', 'polite');
   const chipSlot = el(doc, 'span', undefined, 'summary-level');
   const clear = button(doc, 'Clear all', 'action-button clear-all');
   clear.addEventListener('click', () => onClearAll());
@@ -65,11 +70,13 @@ export function createSummaryBar({ onClearAll, extra, doc = document }) {
 
   return {
     element,
+    live,
     /** @param {Parameters<typeof summarize>[0]} entries */
     update(entries) {
       const s = summarize(entries);
       element.hidden = s.photos < 2;
       text.textContent = s.photos < 2 ? '' : summaryText(s);
+      if (live.textContent !== text.textContent) live.textContent = text.textContent;
       chipSlot.replaceChildren(
         ...(s.highest && s.photos >= 2 ? [renderLevelChip(doc, s.highest)] : []),
       );

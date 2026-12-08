@@ -439,16 +439,23 @@ def _comment_field(data: bytes) -> Field:
 
 
 def _inflate(data: bytes, notes: list[str], keyword: str) -> str | None:
-    """zlib-decompress at most MAX_INFLATED_BYTES (a tiny chunk can inflate to gigabytes)."""
+    """zlib-decompress at most MAX_INFLATED_BYTES (a tiny chunk can inflate to gigabytes).
+
+    Like the website's DecompressionStream: damaged or incomplete data, or bytes after the
+    end of the stream, count as "can't be decompressed" (None).
+    """
     try:
         inflater = zlib.decompressobj()
         out = inflater.decompress(data, MAX_INFLATED_BYTES)
     except zlib.error:
+        out = None
+    capped = out is not None and len(out) >= MAX_INFLATED_BYTES and not inflater.eof
+    if out is None or (not capped and (not inflater.eof or inflater.unused_data)):
         notes.append(f'PNG text chunk "{keyword}" could not be decompressed')
         return None
-    if inflater.unconsumed_tail:
+    if capped:
         notes.append(f'PNG text chunk "{keyword}" is longer than {MAX_INFLATED_BYTES} bytes; cut')
-    return out.decode("latin-1") if out is not None else None
+    return out.decode("latin-1")
 
 
 def _png_text_field(ctype: str, data: bytes, notes: list[str]) -> Field | None:

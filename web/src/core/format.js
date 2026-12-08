@@ -80,6 +80,26 @@ export function formatGpsTime(value) {
 }
 
 /**
+ * An XMP editing event (xmpMM:History entry) as short text:
+ * { action: 'saved', softwareAgent: 'FakeEditor 2.0', when: '2024-05-01T14:40:00' }
+ * → "saved with FakeEditor 2.0 (2024-05-01)". Missing parts are left out.
+ * Same rule in the CLI (cli/metascrub_cli/format.py); documented in shared/RULES.md.
+ * @param {Record<string, unknown>} record
+ * @param {number} depth
+ * @returns {string|null} null when the object is not an editing event
+ */
+function formatEvent(record, depth) {
+  if (!('action' in record) && !('softwareAgent' in record)) return null;
+  const text = (/** @type {string} */ key) => formatInner(record[key], key, depth + 1);
+  const action = text('action');
+  const agent = text('softwareAgent');
+  const date = text('when').split(' ')[0];
+  const head = action && agent ? `${action} with ${agent}` : action || agent;
+  if (head && date) return `${head} (${date})`;
+  return head || date;
+}
+
+/**
  * @param {unknown} value
  * @param {string} key
  * @param {number} depth
@@ -118,7 +138,11 @@ function formatInner(value, key, depth) {
       .join(', ');
   }
   if (typeof value === 'object') {
-    return Object.entries(value)
+    const record = /** @type {Record<string, unknown>} */ (value);
+    const event = formatEvent(record, depth);
+    if (event !== null) return event;
+    return Object.entries(record)
+      .filter(([k]) => k !== 'parseType') // an RDF detail, not data
       .slice(0, 50)
       .map(([k, v]) => `${k}: ${formatInner(v, k, depth + 1)}`)
       .join('; ');

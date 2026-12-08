@@ -1,0 +1,44 @@
+/* Printing the results gives a clean report: the cards only, no controls. */
+@media print {
+  :root {
+    --bg: #fff;
+    --surface: #fff;
+    --shadow: none;
+  }
+
+  .topbar,
+  .skip-link,
+  .hero-promise,
+  #app > .dropzone-section,
+  .sample-row,
+  .empty-steps,
+  .options-panel,
+  .summary-bar button,
+  .batch-bar,
+  .content-section,
+  .site-footer,
+  .card-actions,
+  .clean-actions,
+  .map-notice,
+  .map-box,
+  .field-search,
+  button.fields-button {
+    display: none !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    border: 1px solid #999;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .finding-details[hidden] {
+    display: block !important;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+  }
+}

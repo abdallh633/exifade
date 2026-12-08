@@ -8,7 +8,7 @@
  */
 
 import { formatNumber, toDms } from '../core/format.js';
-import { button, el } from './dom.js';
+import { button, el, setIconText } from './dom.js';
 
 export const MAP_NOTICE =
   'The map is loaded from OpenStreetMap. Your photo is never sent, but the map server will see which area is being viewed.';
@@ -77,7 +77,7 @@ export function createMapControl({
   const setOpen = (/** @type {boolean} */ open) => {
     panel.hidden = !open;
     trigger.setAttribute('aria-expanded', String(open));
-    trigger.textContent = open ? '🗺 Hide map' : '🗺 Show on map';
+    setIconText(trigger, open ? '🗺 Hide map' : '🗺 Show on map');
     if (open) map?.invalidateSize?.();
   };
 

@@ -71,6 +71,24 @@ def _js_trim(text: str) -> str:
     return text.strip()
 
 
+def _format_event(record: dict, depth: int) -> str | None:
+    """An XMP editing event (xmpMM:History entry) as short text, like the website:
+    {action: saved, softwareAgent: FakeEditor 2.0, when: 2024-05-01T14:40:00}
+    -> "saved with FakeEditor 2.0 (2024-05-01)". Missing parts are left out."""
+    if "action" not in record and "softwareAgent" not in record:
+        return None
+
+    def text(key: str) -> str:
+        return _format_inner(record.get(key), key, depth + 1)
+
+    action, agent = text("action"), text("softwareAgent")
+    date = text("when").split(" ")[0]
+    head = f"{action} with {agent}" if action and agent else action or agent
+    if head and date:
+        return f"{head} ({date})"
+    return head or date
+
+
 def _format_inner(value: Any, key: str, depth: int) -> str:
     if value is None:
         return ""
@@ -95,9 +113,11 @@ def _format_inner(value: Any, key: str, depth: int) -> str:
                 return dms
         return ", ".join(_format_inner(v, key, depth + 1) for v in items[:50])
     if isinstance(value, dict):
-        return "; ".join(
-            f"{k}: {_format_inner(v, k, depth + 1)}" for k, v in list(value.items())[:50]
-        )
+        event = _format_event(value, depth)
+        if event is not None:
+            return event
+        items = [(k, v) for k, v in value.items() if k != "parseType"][:50]  # RDF detail
+        return "; ".join(f"{k}: {_format_inner(v, k, depth + 1)}" for k, v in items)
     return str(value)
 
 

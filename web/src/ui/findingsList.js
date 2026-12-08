@@ -3,7 +3,7 @@
  * explanation and the advice; the first one starts open.
  */
 
-import { button, el, linkDisclosure } from './dom.js';
+import { button, el, iconEl, linkDisclosure } from './dom.js';
 import { createThumbnailPreview } from './thumbnailPreview.js';
 
 export const NO_FINDINGS_TEXT = '✅ No hidden personal data found in this photo';
@@ -17,7 +17,7 @@ export const NO_FINDINGS_TEXT = '✅ No hidden personal data found in this photo
  * @returns {HTMLElement}
  */
 export function renderFindings({ doc, report, result, urls }) {
-  if (!report.findings.length) return el(doc, 'p', NO_FINDINGS_TEXT, 'message ok');
+  if (!report.findings.length) return iconEl(doc, 'p', NO_FINDINGS_TEXT, 'message ok');
 
   const list = el(doc, 'ul', undefined, 'findings');
   report.findings.forEach((finding, index) => {
@@ -27,7 +27,9 @@ export function renderFindings({ doc, report, result, urls }) {
     const row = el(doc, 'div', undefined, 'finding-row');
     const toggle = button(doc, undefined, 'finding-toggle');
     const title = el(doc, 'span', finding.title, 'finding-title');
-    toggle.append(el(doc, 'span', finding.icon, 'finding-icon'), title);
+    const icon = el(doc, 'span', finding.icon, 'finding-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    toggle.append(icon, title);
     if (finding.evidence) toggle.append(el(doc, 'span', finding.evidence, 'finding-evidence'));
     const arrow = el(doc, 'span', '▸', 'finding-arrow');
     arrow.setAttribute('aria-hidden', 'true');

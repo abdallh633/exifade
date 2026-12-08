@@ -4,7 +4,7 @@
  */
 
 import { withUnit } from '../core/format.js';
-import { button, el, linkDisclosure, uniqueId } from './dom.js';
+import { button, el, iconEl, linkDisclosure, setIconText, uniqueId } from './dom.js';
 import { friendlyName } from './fieldNames.js';
 
 /** The search box only appears when there are more fields than this. */
@@ -95,7 +95,9 @@ export function createMetadataTable({ doc, report, categories, containers = [] }
     const group = el(doc, 'section', undefined, 'field-group');
     group.dataset.group = name;
     const headingId = uniqueId('group');
-    const heading = el(doc, 'h3', category ? `${category.icon} ${category.label}` : name);
+    const heading = category
+      ? iconEl(doc, 'h3', `${category.icon} ${category.label}`)
+      : el(doc, 'h3', name);
     heading.id = headingId;
     group.setAttribute('aria-labelledby', headingId);
     const { wrap, rows } = renderTable(doc, fields, heading.textContent ?? name);
@@ -153,7 +155,7 @@ export function createMetadataTable({ doc, report, categories, containers = [] }
   panel.tabIndex = -1;
   let ready = false;
   linkDisclosure(trigger, panel, false, (open) => {
-    trigger.textContent = `${open ? '▴ Hide' : '▾ All'} ${count} fields`;
+    setIconText(trigger, `${open ? '▴ Hide' : '▾ All'} ${count} fields`);
     if (open && ready) {
       /** @type {HTMLElement} */ (panel.querySelector('.field-search') ?? panel).focus();
     }

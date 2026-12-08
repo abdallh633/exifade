@@ -25,6 +25,7 @@ Small test images with **known metadata**. Every later part of MetaScrub (reader
 | `clean.png` | PNG with no metadata chunks |
 | `text_chunks.png` | tEXt `Author=Test User`, iTXt `Comment=private note`, tIME `2024-05-01 14:32:10`, eXIf with GPS |
 | `png_trailer.png` | `clean.png` + `SECRET-TRAILER-DATA` after IEND |
+| `ztxt.png` | zTXt `Comment=compressed secret` and compressed iTXt `Author=Test User` (both zlib) |
 | `exif.webp` | WebP with EXIF (GPS, Make, Model) and XMP chunks |
 | `clean.webp` | WebP with no metadata |
 | `truncated.jpg` | First half of `gps_full.jpg` (headers intact, image data cut off) |

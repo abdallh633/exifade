@@ -586,6 +586,18 @@ def build_fixtures() -> dict[str, tuple[bytes, dict]]:
         notes="clean.png + extra bytes after IEND",
     )
 
+    # ztxt.png: compressed text. zTXt is keyword NUL method zlib-data; a compressed iTXt
+    # has its compression flag set to 1. Readers must inflate them to see the text.
+    ztxt_info = PngInfo()
+    ztxt_info.add_text("Comment", "compressed secret", zip=True)
+    ztxt_info.add_itxt("Author", FAKE_NAME, zip=True)
+    add(
+        "ztxt.png",
+        encode(base, "PNG", pnginfo=ztxt_info),
+        fields={"Comment": "compressed secret", "Author": FAKE_NAME},
+        notes="zTXt Comment and compressed iTXt Author (both zlib)",
+    )
+
     # WebPs
     add(
         "exif.webp",

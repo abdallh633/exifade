@@ -1,11 +1,14 @@
-/* Design tokens. Dark values follow the system setting; a manual toggle comes in Step 09. */
+/*
+ * Design tokens. <html data-theme="light|dark"> is set before the first paint by
+ * public/theme-init.js (Auto follows the system) and kept up to date by src/ui/theme.js.
+ */
 :root {
   --bg: #f5f7fa;
   --surface: #ffffff;
   --surface-muted: #f6f8fa;
   --fg: #1a1f24;
   --muted: #5c6370;
-  --accent: #1f6feb;
+  --accent: #0969da;
   --accent-fg: #ffffff;
   --border: #d0d7de;
   --card-bg: var(--surface);
@@ -15,7 +18,7 @@
   --error-fg: #a40e26;
   --ok-bg: #dafbe1;
   --ok-fg: #1a7f37;
-  --level-none: #6e7781;
+  --level-none: #57606a;
   --level-low: #1a7f37;
   --level-medium: #9a6700;
   --level-high: #bc4c00;
@@ -25,7 +28,7 @@
   --level-high-bg: #fff1e5;
   --level-critical-bg: #ffebe9;
   --level-none-bg: #eaeef2;
-  --focus: #1f6feb;
+  --focus: #0969da;
   --shadow: 0 1px 2px rgb(31 35 40 / 6%), 0 4px 16px rgb(31 35 40 / 8%);
   --radius: 12px;
   --radius-small: 8px;
@@ -36,38 +39,38 @@
   --max-width: 960px;
   --speed: 150ms;
 
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface-muted: #1c2128;
-    --fg: #e6edf3;
-    --muted: #9198a1;
-    --accent: #58a6ff;
-    --accent-fg: #0d1117;
-    --border: #30363d;
-    --warning-bg: #3b2f00;
-    --warning-fg: #f2cc60;
-    --error-bg: #42121a;
-    --error-fg: #ffa198;
-    --ok-bg: #12261e;
-    --ok-fg: #3fb950;
-    --level-none: #8b949e;
-    --level-low: #3fb950;
-    --level-medium: #d29922;
-    --level-high: #f0883e;
-    --level-critical: #ff7b72;
-    --level-low-bg: #12261e;
-    --level-medium-bg: #2e2306;
-    --level-high-bg: #33200f;
-    --level-critical-bg: #3a1418;
-    --level-none-bg: #21262d;
-    --focus: #58a6ff;
-    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-muted: #1c2128;
+  --fg: #e6edf3;
+  --muted: #9198a1;
+  --accent: #58a6ff;
+  --accent-fg: #0d1117;
+  --border: #30363d;
+  --warning-bg: #3b2f00;
+  --warning-fg: #f2cc60;
+  --error-bg: #42121a;
+  --error-fg: #ffa198;
+  --ok-bg: #12261e;
+  --ok-fg: #3fb950;
+  --level-none: #8b949e;
+  --level-low: #3fb950;
+  --level-medium: #d29922;
+  --level-high: #f0883e;
+  --level-critical: #ff7b72;
+  --level-low-bg: #12261e;
+  --level-medium-bg: #2e2306;
+  --level-high-bg: #33200f;
+  --level-critical-bg: #3a1418;
+  --level-none-bg: #21262d;
+  --focus: #58a6ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
 }
 
 @media (prefers-reduced-motion: reduce) {

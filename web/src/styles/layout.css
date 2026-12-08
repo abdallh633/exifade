@@ -1,21 +1,56 @@
+/* Slim, sticky top bar. */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000; /* above Leaflet's panes and controls */
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.topbar-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0.45rem 1rem;
 }
 
 .logo {
-  margin: 0;
-  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg);
+  font-size: 1.1rem;
   font-weight: 700;
+  text-decoration: none;
+}
+
+.topbar-nav {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+
+.topbar-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.topbar-nav a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .topbar-link {
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -28,6 +63,54 @@
   border-color: var(--accent);
 }
 
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--accent);
+}
+
+/* Keyboard users can jump past the top bar straight to the drop zone. */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-small);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* In-page links and the first result land below the sticky bar, not under it. */
+:target,
+.card,
+#tool {
+  scroll-margin-top: 4.5rem;
+}
+
+#tool:focus {
+  outline: none;
+}
+
 main {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -35,8 +118,26 @@ main {
 }
 
 .hero {
-  padding: 1.5rem 0 0.5rem;
+  padding: 2rem 0 0.5rem;
   text-align: center;
+}
+
+.hero > #app {
+  text-align: start;
+}
+
+/*
+ * The drop zone is built by main.js, which runs after the static sections below have
+ * been painted. Reserve about its height so they don't jump down (layout shift).
+ */
+#app:empty {
+  min-height: 281px;
+}
+
+@media (max-width: 600px) {
+  #app:empty {
+    min-height: 340px;
+  }
 }
 
 .hero h1 {
@@ -60,8 +161,12 @@ main {
 
 /* Phones: badge under the title, full-width buttons. */
 @media (max-width: 600px) {
-  .topbar {
-    padding: 0.75rem 1rem;
+  .topbar-nav {
+    display: none;
+  }
+
+  .topbar-actions {
+    margin-left: auto;
   }
 
   .hero {

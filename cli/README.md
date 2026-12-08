@@ -106,8 +106,11 @@ Fail the build if any photo in `uploads/` reveals a location or another high-ris
       name: metascrub (no risky photo metadata)
       entry: metascrub scan
       language: system
-      types: [image]
+      types_or: [jpeg, png, webp]
 ```
+
+`types_or` keeps other image types (SVG, ICO…) away from the hook. The CLI can't read
+them, so it would report them as errors and fail the commit.
 
 Use `--rules my-rules.json` to apply your own rules (same format as `shared/rules.json`).
 

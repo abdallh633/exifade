@@ -23,13 +23,53 @@ export function el(doc, tag, text, className) {
 /**
  * A `type="button"` button (so it never submits a form).
  * @param {Document} doc
- * @param {string} text
+ * @param {string} [text]
  * @param {string} [className]
  * @returns {HTMLButtonElement}
  */
 export function button(doc, text, className) {
-  const node = /** @type {HTMLButtonElement} */ (el(doc, 'button', text, className));
+  const node = /** @type {HTMLButtonElement} */ (el(doc, 'button', undefined, className));
+  if (text !== undefined) setIconText(node, text);
   node.type = 'button';
+  return node;
+}
+
+// Emoji and symbols used as decoration in our own UI strings ("🧹 Clean", "Re-encoded ⚠️").
+const ICON =
+  /([\p{Extended_Pictographic}\u2190-\u21FF\u2460-\u24FF\u25A0-\u25FF\u2700-\u27BF\u2B00-\u2BFF]\uFE0F?)/u;
+
+/**
+ * Put one of our own UI strings into `node`, wrapping each icon in an `aria-hidden` span,
+ * so screen readers say "Clean" instead of "broom Clean". textContent stays the same.
+ * Only for fixed UI text: metadata values go through `el()` untouched.
+ * @param {HTMLElement} node
+ * @param {string} text
+ */
+export function setIconText(node, text) {
+  const doc = node.ownerDocument;
+  const parts = text.split(ICON).filter((part) => part !== '');
+  node.replaceChildren(
+    ...parts.map((part) => {
+      if (!ICON.test(part)) return part;
+      const icon = doc.createElement('span');
+      icon.className = 'ui-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = part;
+      return icon;
+    }),
+  );
+}
+
+/**
+ * `el()` for fixed UI text that may contain icons (see setIconText).
+ * @param {Document} doc
+ * @param {string} tag
+ * @param {string} text
+ * @param {string} [className]
+ */
+export function iconEl(doc, tag, text, className) {
+  const node = el(doc, tag, undefined, className);
+  setIconText(node, text);
   return node;
 }
 

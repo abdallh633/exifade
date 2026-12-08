@@ -25,8 +25,25 @@ describe('formatValue', () => {
 
   it('joins arrays and objects', () => {
     expect(formatValue(['a', 'b'])).toBe('a, b');
+    expect(formatValue({ parseType: 'Resource', name: 'x', size: 2 })).toBe('name: x; size: 2');
+  });
+
+  it('shows XMP editing events as short text (shared/RULES.md)', () => {
+    const event = {
+      parseType: 'Resource',
+      action: 'saved',
+      when: '2024-05-01T14:40:00',
+      softwareAgent: 'FakeEditor 2.0',
+      changed: '/',
+    };
+    expect(formatValue(event)).toBe('saved with FakeEditor 2.0 (2024-05-01)');
     expect(formatValue({ action: 'saved', when: '2024-05-01T14:40:00' })).toBe(
-      'action: saved; when: 2024-05-01 14:40:00',
+      'saved (2024-05-01)',
+    );
+    expect(formatValue({ softwareAgent: 'FakeEditor 2.0' })).toBe('FakeEditor 2.0');
+    expect(formatValue({ action: 'created' })).toBe('created');
+    expect(formatValue([event, { action: 'converted', softwareAgent: 'Other' }])).toBe(
+      'saved with FakeEditor 2.0 (2024-05-01), converted with Other',
     );
   });
 

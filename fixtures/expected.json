@@ -238,6 +238,24 @@
     "trailer": true,
     "notes": "clean.png + extra bytes after IEND"
   },
+  "ztxt.png": {
+    "type": "png",
+    "valid": true,
+    "hasGps": false,
+    "gps": null,
+    "fields": {
+      "Comment": "compressed secret",
+      "Author": "Test User"
+    },
+    "hasThumbnail": false,
+    "orientation": null,
+    "containers": [
+      "PNG:zTXt",
+      "PNG:iTXt"
+    ],
+    "trailer": false,
+    "notes": "zTXt Comment and compressed iTXt Author (both zlib)"
+  },
   "exif.webp": {
     "type": "webp",
     "valid": true,

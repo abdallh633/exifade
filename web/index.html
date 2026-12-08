@@ -2,16 +2,260 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MetaScrub: see and remove hidden photo metadata, in your browser</title>
     <meta
       name="description"
-      content="See and remove the hidden metadata in your photos. Everything happens in your browser."
+      content="See the hidden data in your photos (GPS location, camera serial number, names, hidden thumbnails), get a privacy risk score and remove it losslessly. Everything happens in your browser: no uploads."
     />
-    <title>MetaScrub</title>
+    <link rel="canonical" href="https://abdallh633.github.io/metascrub/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://abdallh633.github.io/metascrub/" />
+    <meta property="og:title" content="MetaScrub: see what your photos secretly reveal" />
+    <meta
+      property="og:description"
+      content="Find the GPS location, serial numbers and hidden thumbnails in your photos, and remove them without losing quality. Everything happens in your browser."
+    />
+    <meta property="og:image" content="https://abdallh633.github.io/metascrub/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="MetaScrub showing a photo with a CRITICAL privacy risk: exact location, camera serial number and owner name"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161b22" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Not deferred: it sets the colour theme before the first paint (see the file). -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
-    <main id="app"></main>
+    <a class="skip-link" href="#tool">Skip to the tool</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="logo" href="#top">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <span>MetaScrub</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="topbar-actions">
+          <button type="button" class="icon-button theme-toggle" id="theme-toggle">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <a
+            class="topbar-link"
+            href="https://github.com/abdallh633/metascrub"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub<span aria-hidden="true"> ↗</span
+            ><span class="visually-hidden"> (opens in a new tab)</span></a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section id="tool" class="hero" tabindex="-1" aria-labelledby="page-title">
+        <h1 id="page-title">See what your photos secretly reveal.</h1>
+        <p class="hero-promise">
+          <span aria-hidden="true">🔒 </span>Everything happens on your device. No uploads.
+        </p>
+        <div id="app"></div>
+      </section>
+
+      <section id="how" class="content-section" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3>Drop</h3>
+            <p>Drop, paste or choose photos. They are read by this page, on your device.</p>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3>See the risk</h3>
+            <p>
+              MetaScrub lists every hidden field, explains what it gives away and gives a privacy
+              score.
+            </p>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3>Clean &amp; download</h3>
+            <p>
+              The metadata is cut out of the file. The picture itself is not touched, then the
+              result is checked again.
+            </p>
+          </li>
+        </ol>
+
+        <figure class="jpeg-diagram">
+          <ol class="segments" aria-label="The parts of a JPEG file">
+            <li class="segment kept">SOI<span class="visually-hidden"> (kept)</span></li>
+            <li class="segment removed">
+              EXIF: GPS, serial, thumbnail<span class="visually-hidden"> (removed)</span>
+            </li>
+            <li class="segment removed">XMP<span class="visually-hidden"> (removed)</span></li>
+            <li class="segment removed">
+              IPTC: names<span class="visually-hidden"> (removed)</span>
+            </li>
+            <li class="segment kept">Tables<span class="visually-hidden"> (kept)</span></li>
+            <li class="segment kept image">
+              Image data<span class="visually-hidden"> (kept)</span>
+            </li>
+            <li class="segment kept">EOI<span class="visually-hidden"> (kept)</span></li>
+            <li class="segment removed">Trailer<span class="visually-hidden"> (removed)</span></li>
+          </ol>
+          <figcaption>
+            <span class="legend kept" aria-hidden="true"></span> kept byte for byte
+            <span class="legend removed" aria-hidden="true"></span> removed. The image data is
+            copied as it is, never decoded or re-encoded, so not one pixel changes.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="why" class="content-section" aria-labelledby="why-title">
+        <h2 id="why-title">Why it matters</h2>
+        <div class="why-grid">
+          <article class="why-card">
+            <h3><span aria-hidden="true">📍 </span>Your location</h3>
+            <p>
+              Phones save GPS coordinates in every photo by default. Shared online, a photo of your
+              garden can show where you live, down to a few metres.
+            </p>
+          </article>
+          <article class="why-card">
+            <h3><span aria-hidden="true">🔢 </span>Your camera's serial number</h3>
+            <p>
+              Many cameras store a unique serial number. It links photos to one camera, so pictures
+              posted under different names can be traced to the same person.
+            </p>
+          </article>
+          <article class="why-card">
+            <h3><span aria-hidden="true">🖼️ </span>A hidden thumbnail</h3>
+            <p>
+              Files often carry a small preview image. Some editors don't update it, so it can still
+              show what you cropped out or blurred.
+            </p>
+          </article>
+          <article class="why-card">
+            <h3><span aria-hidden="true">🧩 </span>Data after the image</h3>
+            <p>
+              Bytes can be stuck after the end of the picture (a "trailer"). Image viewers ignore
+              them, but anyone can read them.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="privacy" class="content-section" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Your privacy</h2>
+        <ul class="privacy-points">
+          <li>No uploads</li>
+          <li>No cookies</li>
+          <li>No analytics</li>
+          <li>No account</li>
+          <li>Open source</li>
+        </ul>
+        <p>
+          Your photos are read, cleaned and checked by this page, on your own device. They are never
+          sent to a server: there isn't one, the site is a set of static files.
+        </p>
+        <p>
+          The map is optional. It is only loaded from OpenStreetMap after you click "Show on map",
+          and it only asks for map tiles, never for your photo.
+        </p>
+        <p>
+          The page also ships with a strict security policy (a Content Security Policy). It tells
+          your browser to block the page from sending data to any other website, so even a bug could
+          not upload your photos.
+        </p>
+        <p>
+          Don't take our word for it:
+          <a
+            href="https://github.com/abdallh633/metascrub"
+            target="_blank"
+            rel="noopener noreferrer"
+            >read the source code on GitHub<span class="visually-hidden">
+              (opens in a new tab)</span
+            ></a
+          >.
+        </p>
+      </section>
+
+      <section id="faq" class="content-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <details>
+          <summary>Does cleaning reduce quality?</summary>
+          <p>
+            No. For JPEG, PNG and WebP, MetaScrub cuts the metadata blocks out of the file and
+            copies the image data unchanged. Only if a file can't be cleaned that way does it redraw
+            the image, and it tells you when it does.
+          </p>
+        </details>
+        <details>
+          <summary>Which formats are supported?</summary>
+          <p>
+            JPEG, PNG and WebP are read and cleaned without any loss. HEIC, AVIF, GIF and TIFF are
+            read too; they can only be cleaned by redrawing the image, and only if your browser can
+            open that format (the page tells you when it redraws).
+          </p>
+        </details>
+        <details>
+          <summary>Why keep rotation and the colour profile?</summary>
+          <p>
+            The rotation tag keeps photos upright and the colour profile keeps colours right.
+            Neither says anything about you. You can remove them too under "Cleaning options".
+          </p>
+        </details>
+        <details>
+          <summary>What can't MetaScrub remove?</summary>
+          <p>
+            Anything you can see in the picture itself: faces, street signs, house numbers, screens,
+            reflections in windows or glasses. Look at the photo before you share it.
+          </p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>
+            Yes. Once the page has loaded, reading and cleaning work without a connection (only the
+            optional map needs the internet).
+          </p>
+        </details>
+        <details>
+          <summary>Is there a command-line version?</summary>
+          <p>
+            Yes. The repository has a small Python tool that scans and cleans whole folders with the
+            same rules, and can run as a CI or pre-commit check. See
+            <code>cli/README.md</code> on GitHub.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <a href="https://github.com/abdallh633/metascrub" target="_blank" rel="noopener noreferrer"
+          >GitHub<span class="visually-hidden"> (opens in a new tab)</span></a
+        >
+        · MIT licence · Made by Abdellah Mohamed ·
+        <a
+          href="https://linkedin.com/in/abdellah-mohamed-42a297353"
+          target="_blank"
+          rel="noopener noreferrer"
+          >LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a
+        >
+        · <span id="app-version"></span>
+      </p>
+    </footer>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

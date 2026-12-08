@@ -8,7 +8,7 @@
 
 import { formatSize } from '../core/format.js';
 import { DECODE_ERROR_MESSAGE } from '../core/strip/canvas.js';
-import { button, el } from './dom.js';
+import { button, el, iconEl } from './dom.js';
 import { renderLevelChip } from './riskBadge.js';
 
 export const VERIFIED_TEXT = '✅ Verified clean: no personal data left';
@@ -89,11 +89,11 @@ function verifyBadge(doc, verify) {
   const ok = verify?.clean === true;
   const badge = el(doc, 'div', undefined, `verify-badge ${ok ? 'verified' : 'not-verified'}`);
   badge.setAttribute('role', 'status');
-  badge.append(el(doc, 'p', ok ? VERIFIED_TEXT : NOT_VERIFIED_TEXT, 'verify-text'));
+  badge.append(iconEl(doc, 'p', ok ? VERIFIED_TEXT : NOT_VERIFIED_TEXT, 'verify-text'));
   if (!ok) {
     const left = el(doc, 'ul', undefined, 'remaining');
     for (const finding of verify?.remainingFindings ?? []) {
-      left.append(el(doc, 'li', `${finding.icon ?? ''} ${finding.title}`.trim()));
+      left.append(iconEl(doc, 'li', `${finding.icon ?? ''} ${finding.title}`.trim()));
     }
     for (const label of verify?.unexpectedContainers ?? []) {
       left.append(el(doc, 'li', `Metadata block still present: ${displayLabel(label)}`));
@@ -167,7 +167,7 @@ export function renderCleanDone(doc, { strip, verify, before, fileName, onDownlo
 
   const facts = el(doc, 'dl', undefined, 'clean-facts');
   const fact = (/** @type {string} */ term, /** @type {string} */ value, cls = '') => {
-    facts.append(el(doc, 'dt', term), el(doc, 'dd', value, cls));
+    facts.append(el(doc, 'dt', term), iconEl(doc, 'dd', value, cls));
   };
   fact('Size', sizeChangeText(strip.originalSize, strip.cleanedSize), 'size-change');
   fact('Method', METHOD_TEXT[strip.method] ?? REENCODED_TEXT, `method method-${strip.method}`);

@@ -13,7 +13,7 @@ import {
   renderCleanDone,
   renderCleanFailed,
 } from './cleanPanel.js';
-import { button, createUrlTracker, el } from './dom.js';
+import { button, createUrlTracker, el, iconEl, setIconText } from './dom.js';
 import { downloadBlob } from './download.js';
 import { renderFindings } from './findingsList.js';
 import { createMapControl } from './map.js';
@@ -215,7 +215,7 @@ export function createFileCard({
   }
   if (result.malformed && !result.error) {
     element.append(
-      el(
+      iconEl(
         doc,
         'p',
         '⚠️ Damaged file: some parts could not be read, so there may be more hidden data.',
@@ -291,8 +291,11 @@ export function createFileCard({
       spinner.setAttribute('aria-hidden', 'true');
       cleanButton.append(spinner, 'Cleaning…');
     } else {
-      cleanButton.append(next === 'done' ? '✓ Cleaned' : '🧹 Clean');
+      setIconText(cleanButton, next === 'done' ? '✓ Cleaned' : '🧹 Clean');
     }
+    // The accessible name starts with the visible words (WCAG 2.5.3 "label in name").
+    const word = { cleaning: 'Cleaning', done: 'Cleaned' }[next] ?? 'Clean';
+    cleanButton.setAttribute('aria-label', `${word} ${name}`);
     element.classList.toggle('cleaned', next === 'done');
     onStateChange?.(card);
   };

@@ -1,0 +1,19 @@
+# Weekly update PRs for the web app's npm packages, the CLI's pip packages and the
+# GitHub Actions used by the workflows. CI (tests, e2e, audits) runs on each PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+  - package-ecosystem: pip
+    directory: /cli
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
