@@ -37,6 +37,7 @@ export { StripError };
  * @property {string} type  input type from detectType()
  * @property {'lossless'|'reencode'|'none'} method
  * @property {Uint8Array|null} bytes  the cleaned file (a new array), null on failure
+ * @property {string|null} mimeType  type of the cleaned file (a re-encoded HEIC is 'image/jpeg')
  * @property {number} originalSize
  * @property {number} cleanedSize
  * @property {import('./common.js').RemovedItem[]} removed
@@ -84,6 +85,7 @@ function failure(type, originalSize, error, message) {
     type,
     method: 'none',
     bytes: null,
+    mimeType: null,
     originalSize,
     cleanedSize: 0,
     removed: [],
@@ -111,6 +113,7 @@ async function viaReencode(reencode, bytes, type) {
       type,
       method: 'reencode',
       bytes: cleaned,
+      mimeType: output.mimeType,
       originalSize: bytes.length,
       cleanedSize: cleaned.length,
       removed: [
@@ -163,6 +166,7 @@ export async function stripMetadata(input, options = {}) {
       type,
       method: 'lossless',
       bytes: result.bytes,
+      mimeType: MIME_TYPES[type],
       originalSize: bytes.length,
       cleanedSize: result.bytes.length,
       removed: result.removed,
@@ -176,7 +180,12 @@ export async function stripMetadata(input, options = {}) {
     // because a damaged file must never crash the page.
     const code = err instanceof StripError ? err.code : 'malformed';
     const message = err instanceof Error ? err.message : String(err);
-    if (reencode) return viaReencode(reencode, bytes, type);
+    if (reencode) {
+      const redrawn = await viaReencode(reencode, bytes, type);
+      // A damaged JPEG/PNG/WebP the browser can't decode either is still "damaged", not
+      // "a format your browser can't open".
+      return redrawn.ok ? redrawn : failure(type, bytes.length, code, message);
+    }
     return failure(type, bytes.length, code, message);
   }
 }

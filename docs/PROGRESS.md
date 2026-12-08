@@ -51,3 +51,13 @@ One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT
 - Every valid fixture strips to `clean: true`, score 0, identical image data, idempotent; `clean.*` come out byte-identical. Trailers (19 bytes) removed. WebP VP8X flags and RIFF size fixed.
 - `npm run export-stripped` writes `fixtures/stripped/` (committed); `cli/tests/test_stripped_pixels.py` proves with Pillow that no pixel changed. CI re-exports and fails on any diff.
 - Tests: web 525/525 (incl. 3×500-round strip fuzz, 20 MB JPEG perf), CLI 151/151. Lint, Prettier, ruff, build clean. No UI changes.
+
+## Step 07 — Clean, download, batch ZIP & Web Worker ✅ (2026-12-08)
+- Reading, cleaning and verifying now run in a **module Web Worker** (`core/worker.js` + `core/engine.js`), with buffers transferred both ways. `ui/workerClient.js` runs one call at a time, matches replies by id, and falls back to the main thread if the worker can't start. If the worker has no OffscreenCanvas, re-encoding happens on the page with a normal `<canvas>`.
+- Cards: **🧹 Clean** → spinner → result panel. It shows "✅ Verified clean" (only when `verifyClean` agrees) or "⚠️ Some data could not be removed", plus what was removed and kept, the size change, the method, the before → after risk and **⬇ Download** (`holiday_clean.jpg`). When cleaning fails it shows a friendly message and "Try again".
+- **Cleaning options** (keep rotation / colour profile) are saved in localStorage. A cleaned card shows "Options changed: Clean again" when the options change.
+- Summary bar: **Clean all** (one by one, progress, Cancel, limits of 100 files / 500 MB) and **Download all (ZIP)**. JSZip is lazy-loaded with STORE compression, unique names and a fixed 2000-01-01 date. Only verified files go in.
+- Core: `filename.js` (safe names, reserved names, 120 chars), `batch.js`, `zip.js`. `StripResult` now has `mimeType` and `verifyClean` has `level`.
+- Fixed a Step 06 bug found in the real browser: the canvas re-encoder called an unbound `createImageBitmap` ("Illegal invocation").
+- Focus fixes: "Clear all" → drop zone; opening the fields table, the map or a clean result moves focus into it.
+- Tests: web 617/617, CLI 151/151. Lint, Prettier, ruff and the build are clean. All 7 manual checks were done in dev **and** in the production preview.

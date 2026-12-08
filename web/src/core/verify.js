@@ -40,6 +40,7 @@ const TIFF_SOURCES = new Set(['ifd0', 'exif', 'gps', 'ifd1', 'interop']);
  * @property {Array<{label: string, reason: string}>} keptOnPurpose
  * @property {{offset: number, length: number} | null} trailer
  * @property {number} score  risk score of the cleaned file
+ * @property {string|null} level  risk level of the cleaned file
  */
 
 /**
@@ -90,5 +91,6 @@ export async function verifyClean(cleanedBytes, rules) {
     keptOnPurpose,
     trailer: result.trailer,
     score: report.score,
+    level: report.level,
   };
 }

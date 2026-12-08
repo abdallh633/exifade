@@ -22,10 +22,12 @@ export const JPEG_QUALITY = 0.95;
  */
 
 /** @returns {CanvasDeps} */
-function browserDeps() {
+export function browserDeps() {
+  const scope = /** @type {any} */ (globalThis);
   return {
-    createImageBitmap: /** @type {any} */ (globalThis).createImageBitmap,
-    OffscreenCanvas: /** @type {any} */ (globalThis).OffscreenCanvas,
+    // Bound: browsers throw "Illegal invocation" if it's called as deps.createImageBitmap().
+    createImageBitmap: scope.createImageBitmap?.bind(scope),
+    OffscreenCanvas: scope.OffscreenCanvas,
   };
 }
 

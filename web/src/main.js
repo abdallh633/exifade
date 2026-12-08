@@ -5,12 +5,13 @@ import './styles/components.css';
 import './styles/layout.css';
 import rules from '../../shared/rules.json';
 import { formatSize } from './core/format.js';
-import { readMetadata } from './core/reader.js';
-import { assessRisk } from './core/risk.js';
+import { createBatchBar } from './ui/batchBar.js';
 import { createDropzone } from './ui/dropzone.js';
 import { createErrorCard, createFileCard } from './ui/fileCard.js';
 import { createFileList } from './ui/fileList.js';
+import { createOptionsPanel, createOptionsStore } from './ui/options.js';
 import { createSummaryBar } from './ui/summaryBar.js';
+import { createEngine } from './ui/workerClient.js';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const REPO_URL = 'https://github.com/abdallh633/metascrub';
@@ -46,9 +47,35 @@ function renderHero() {
   return hero;
 }
 
-const summary = createSummaryBar({ onClearAll: () => list.clear() });
-const list = createFileList({ onChange: (cards) => summary.update(cards) });
+// Reading, cleaning and verifying run in a Web Worker (or on the page if it can't start).
+const engine = createEngine();
+const options = createOptionsStore();
+const optionsPanel = createOptionsPanel({ store: options });
+optionsPanel.hidden = true;
+
+const batch = createBatchBar({ getCards: () => list.cards });
+const summary = createSummaryBar({
+  extra: batch.element,
+  onClearAll: () => {
+    batch.reset();
+    list.clear();
+    // The button that had focus is gone with the bar: go back to the drop zone.
+    /** @type {HTMLElement|null} */ (document.querySelector('.dropzone'))?.focus();
+  },
+});
+const list = createFileList({
+  onChange: (cards) => {
+    summary.update(cards);
+    batch.update();
+    optionsPanel.hidden = cards.length === 0;
+  },
+});
 const onRemove = (/** @type {import('./ui/fileCard.js').Card} */ card) => list.remove(card);
+
+options.subscribe((current) => {
+  for (const card of list.cards) card.setCurrentOptions?.(current);
+  batch.update();
+});
 
 /**
  * Read each file locally and show a card. Nothing is sent anywhere.
@@ -67,9 +94,8 @@ async function handleFiles(files) {
       continue;
     }
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const result = await readMetadata(bytes);
-      const report = assessRisk(result, rules);
+      // The buffer is handed to the worker (not copied); cleaning reads the file again.
+      const { result, report } = await engine.analyze(await file.arrayBuffer());
       list.add(
         createFileCard({
           name: file.name,
@@ -79,6 +105,9 @@ async function handleFiles(files) {
           categories: rules.categories,
           file,
           onRemove,
+          engine,
+          getOptions: options.get,
+          onStateChange: () => batch.update(),
         }),
       );
     } catch {
@@ -91,5 +120,5 @@ async function handleFiles(files) {
 
 const hero = renderHero();
 hero.append(createDropzone({ onFiles: handleFiles }));
-app.append(hero, summary.element, list.element);
+app.append(hero, optionsPanel, summary.element, list.element);
 app.before(renderTopBar());

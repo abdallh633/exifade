@@ -48,9 +48,10 @@ export function summaryText(s) {
 /**
  * @param {object} input
  * @param {() => void} input.onClearAll
+ * @param {HTMLElement} [input.extra]  more controls (the batch bar), shown on their own row
  * @param {Document} [input.doc]
  */
-export function createSummaryBar({ onClearAll, doc = document }) {
+export function createSummaryBar({ onClearAll, extra, doc = document }) {
   const element = el(doc, 'section', undefined, 'summary-bar');
   element.setAttribute('aria-label', 'Summary of all photos');
   element.hidden = true;
@@ -60,6 +61,7 @@ export function createSummaryBar({ onClearAll, doc = document }) {
   const clear = button(doc, 'Clear all', 'action-button clear-all');
   clear.addEventListener('click', () => onClearAll());
   element.append(chipSlot, text, clear);
+  if (extra) element.append(extra);
 
   return {
     element,

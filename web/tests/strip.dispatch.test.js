@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import rules from '../../shared/rules.json';
 import {
   DECODE_ERROR_MESSAGE,
+  browserDeps,
   outputTypeFor,
   reencodeWithCanvas,
 } from '../src/core/strip/canvas.js';
@@ -70,11 +71,14 @@ describe('stripMetadata: re-encode fallback', () => {
     expect(r.ok).toBe(false);
   });
 
-  it('a failing re-encoder gives ok false, unsupported', async () => {
+  it('a failing re-encoder: a damaged JPEG stays "malformed", HEIC is "unsupported"', async () => {
     const failing = async () => {
       throw new StripError('unsupported', DECODE_ERROR_MESSAGE);
     };
-    const r = await stripMetadata(loadFixture('truncated.jpg'), { reencode: failing });
+    const damaged = await stripMetadata(loadFixture('truncated.jpg'), { reencode: failing });
+    expect(damaged).toMatchObject({ ok: false, error: 'malformed', method: 'none' });
+    const heic = concat(Uint8Array.of(0, 0, 0, 24), ascii('ftypheic'), new Uint8Array(12));
+    const r = await stripMetadata(heic, { reencode: failing });
     expect(r).toMatchObject({ ok: false, error: 'unsupported', message: DECODE_ERROR_MESSAGE });
   });
 
@@ -133,6 +137,22 @@ describe('reencodeWithCanvas (fake browser APIs)', () => {
     expect(calls.some((c) => c[0] === 'fillRect')).toBe(false);
     expect(outputTypeFor('image/webp')).toBe('image/png');
     expect(outputTypeFor('image/tiff')).toBe('image/jpeg');
+  });
+
+  it('the default browser APIs are bound to the global scope (no "Illegal invocation")', async () => {
+    const original = globalThis.createImageBitmap;
+    const seen = [];
+    globalThis.createImageBitmap = function fake() {
+      seen.push(this);
+      return Promise.resolve('bitmap');
+    };
+    try {
+      const deps = browserDeps();
+      await deps.createImageBitmap(new Blob([]));
+      expect(seen).toEqual([globalThis]);
+    } finally {
+      globalThis.createImageBitmap = original;
+    }
   });
 
   it('decode failure and missing APIs throw StripError unsupported', async () => {

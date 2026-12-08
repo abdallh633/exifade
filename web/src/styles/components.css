@@ -546,3 +546,215 @@
 .notes summary {
   cursor: pointer;
 }
+
+/* ---------- Cleaning options ---------- */
+.options-panel {
+  margin-top: 1.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.options-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+
+.option label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option .hint {
+  grid-column: 2;
+  margin: 0.15rem 0 0;
+}
+
+/* ---------- Clean button and spinner ---------- */
+.clean-button:disabled,
+.batch-bar .action-button:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.card.cleaned {
+  border-color: var(--level-low);
+}
+
+/* ---------- Cleaning result ---------- */
+.clean-result {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+
+.clean-heading {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+.clean-subheading {
+  margin: 0.9rem 0 0.3rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.clean-result ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.kept-list ul {
+  padding-left: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.verify-badge {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-small);
+  font-weight: 600;
+}
+
+.verify-badge p {
+  margin: 0;
+}
+
+.verify-badge.verified {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.verify-badge.not-verified {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+
+.verify-badge .remaining {
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+
+.clean-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  margin: 0.9rem 0 0;
+}
+
+.clean-facts dt {
+  color: var(--muted);
+}
+
+.clean-facts dd {
+  margin: 0;
+}
+
+.method-reencode {
+  color: var(--warning-fg);
+  font-weight: 600;
+}
+
+.before-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+}
+
+.clean-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.download-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.retry-button {
+  margin-top: 0.75rem;
+}
+
+.stale-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+
+/* ---------- Batch bar (inside the summary bar) ---------- */
+.summary-bar {
+  flex-wrap: wrap;
+}
+
+.batch-bar {
+  flex-basis: 100%;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.batch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.batch-progress {
+  flex: 1;
+  min-width: 8rem;
+  height: 0.6rem;
+  accent-color: var(--accent);
+}
+
+.batch-status {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+.batch-status:empty {
+  display: none;
+}

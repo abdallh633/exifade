@@ -5,11 +5,20 @@
  * attacker-controlled and could contain HTML.
  */
 
+import { cleanFileName } from '../core/filename.js';
 import { formatSize } from '../core/format.js';
+import {
+  GENERIC_FAILURE,
+  failureMessage,
+  renderCleanDone,
+  renderCleanFailed,
+} from './cleanPanel.js';
 import { button, createUrlTracker, el } from './dom.js';
+import { downloadBlob } from './download.js';
 import { renderFindings } from './findingsList.js';
 import { createMapControl } from './map.js';
 import { createMetadataTable } from './metadataTable.js';
+import { DEFAULT_OPTIONS, sameOptions } from './options.js';
 import { renderRiskBadge } from './riskBadge.js';
 
 /** File extensions and the type they should contain. */
@@ -55,11 +64,32 @@ export function extensionMismatch(fileName, type) {
 }
 
 /**
+ * @typedef {'idle'|'cleaning'|'done'|'failed'} CleanState
+ */
+
+/**
+ * @typedef {object} CleanedFile
+ * @property {Blob} blob
+ * @property {string} fileName  sanitized download name
+ * @property {boolean} verified  verifyClean() said clean === true
+ * @property {import('./options.js').CleaningOptions} options  the options it was cleaned with
+ */
+
+/**
  * @typedef {object} Card
  * @property {HTMLElement} element
+ * @property {string} [name]
+ * @property {number} [size]
  * @property {import('../core/reader.js').MetadataResult|null} result
  * @property {import('../core/risk.js').RiskReport|null} report
- * @property {() => void} destroy  revokes object URLs and removes the map
+ * @property {boolean} [canClean]
+ * @property {CleanState} [state]
+ * @property {CleanedFile|null} [cleaned]
+ * @property {boolean} [isStale]  cleaned with options that have changed since
+ * @property {(options?: {focus?: boolean}) => Promise<{ok: boolean, error?: string}>} [clean]
+ * @property {() => void} [download]
+ * @property {(options: import('./options.js').CleaningOptions) => void} [setCurrentOptions]
+ * @property {() => void} destroy  revokes object URLs, removes the map, drops the cleaned file
  */
 
 /**
@@ -123,6 +153,9 @@ function renderHeader(doc, { name, meta, preview, badge }) {
  * @param {Record<string, {label: string, icon: string}>} input.categories  rules.categories
  * @param {Blob} [input.file]  the original file, for the preview
  * @param {(card: Card) => void} [input.onRemove]
+ * @param {import('./workerClient.js').Engine} [input.engine]  cleans the file (no engine: no Clean button)
+ * @param {() => import('./options.js').CleaningOptions} [input.getOptions]
+ * @param {(card: Card) => void} [input.onStateChange]  after every clean state change
  * @param {() => Promise<any>} [input.loadLeaflet]  injectable for tests
  * @param {Pick<typeof URL, 'createObjectURL'|'revokeObjectURL'>} [input.urlApi]
  * @param {Document} [input.doc]
@@ -136,6 +169,9 @@ export function createFileCard({
   categories,
   file,
   onRemove,
+  engine,
+  getOptions = () => ({ ...DEFAULT_OPTIONS }),
+  onStateChange,
   loadLeaflet,
   urlApi,
   doc = document,
@@ -190,7 +226,7 @@ export function createFileCard({
 
   if (report.assessable) element.append(renderFindings({ doc, report, result, urls }));
 
-  // Action row. The "Clean" button (Step 07) goes first in here.
+  // Action row: Clean first, then map and fields, Remove at the end.
   const actions = el(doc, 'div', undefined, 'card-actions');
   const panels = el(doc, 'div', undefined, 'card-panels');
   if (result.gps) {
@@ -225,17 +261,163 @@ export function createFileCard({
   }
 
   let destroyed = false;
+  const canClean = isImage && result.error !== 'unsupported' && !!engine && !!file;
+  /** @type {CleanState} */
+  let state = 'idle';
+  /** @type {CleanedFile|null} */
+  let cleaned = null;
+  /** @type {HTMLElement|null} */
+  let resultPanel = null;
+  /** @type {HTMLElement|null} */
+  let staleNotice = null;
+  /** @type {import('./options.js').CleaningOptions|null} */
+  let currentOptions = null;
+  /** @type {Promise<{ok: boolean, error?: string}>|null} */
+  let running = null;
+
+  const cleanButton = button(doc, '🧹 Clean', 'action-button primary clean-button');
+  cleanButton.setAttribute('aria-label', `Clean ${name}`);
+  if (canClean) actions.prepend(cleanButton);
+
+  const setState = (/** @type {CleanState} */ next) => {
+    state = next;
+    element.dataset.cleanState = next;
+    const busy = next === 'cleaning';
+    element.setAttribute('aria-busy', String(busy));
+    cleanButton.disabled = busy || next === 'done';
+    cleanButton.replaceChildren();
+    if (busy) {
+      const spinner = el(doc, 'span', undefined, 'spinner');
+      spinner.setAttribute('aria-hidden', 'true');
+      cleanButton.append(spinner, 'Cleaning…');
+    } else {
+      cleanButton.append(next === 'done' ? '✓ Cleaned' : '🧹 Clean');
+    }
+    element.classList.toggle('cleaned', next === 'done');
+    onStateChange?.(card);
+  };
+
+  /**
+   * @param {{element: HTMLElement, heading: HTMLElement}} panel
+   * @param {boolean} focus
+   */
+  const showPanel = (panel, focus) => {
+    resultPanel?.remove();
+    staleNotice = null;
+    resultPanel = panel.element;
+    panels.prepend(panel.element);
+    if (focus) {
+      panel.heading.focus({ preventScroll: true });
+      // Show the whole result, not just its heading at the bottom edge of the screen.
+      panel.element.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    }
+  };
+
+  const updateStale = () => {
+    const stale =
+      state === 'done' &&
+      !!cleaned &&
+      !!currentOptions &&
+      !sameOptions(cleaned.options, currentOptions);
+    if (stale && !staleNotice && resultPanel) {
+      staleNotice = el(doc, 'p', 'Options changed: ', 'message warning stale-notice');
+      const again = button(doc, 'Clean again', 'action-button clean-again');
+      again.addEventListener('click', () => card.clean?.());
+      staleNotice.append(again);
+      resultPanel.querySelector('.clean-heading')?.after(staleNotice);
+    } else if (!stale && staleNotice) {
+      staleNotice.remove();
+      staleNotice = null;
+    }
+  };
+
+  /**
+   * @param {string} message
+   * @param {boolean} focus
+   */
+  const fail = (message, focus) => {
+    cleaned = null;
+    setState('failed');
+    showPanel(renderCleanFailed(doc, { message, onRetry: () => card.clean?.() }), focus);
+    return { ok: false, error: message };
+  };
+
+  /** @param {boolean} focus */
+  const runClean = async (focus) => {
+    setState('cleaning');
+    const options = getOptions();
+    currentOptions = options;
+    try {
+      // Read the file again: the original bytes aren't kept in memory after analysis.
+      const buffer = await /** @type {Blob} */ (file).arrayBuffer();
+      const { strip, verify } = await /** @type {NonNullable<typeof engine>} */ (engine).clean(
+        buffer,
+        { ...options, orientation: result.orientation },
+      );
+      if (destroyed) return { ok: false, error: 'removed' };
+      if (!strip.ok || !strip.bytes) return fail(failureMessage(strip), focus);
+      const mimeType = strip.mimeType ?? 'application/octet-stream';
+      const fileName = cleanFileName(name, strip.mimeType ?? 'image/jpeg');
+      cleaned = {
+        blob: new Blob([/** @type {BlobPart} */ (strip.bytes)], { type: mimeType }),
+        fileName,
+        verified: verify?.clean === true,
+        options,
+      };
+      const panel = renderCleanDone(doc, {
+        strip,
+        verify,
+        before: report,
+        fileName,
+        onDownload: () => card.download?.(),
+      });
+      setState('done');
+      showPanel(panel, focus);
+      updateStale();
+      return { ok: true };
+    } catch {
+      if (destroyed) return { ok: false, error: 'removed' };
+      return fail(GENERIC_FAILURE, focus);
+    }
+  };
+
   /** @type {Card} */
   const card = {
     element,
+    name,
+    size,
     result,
     report,
+    canClean,
+    get state() {
+      return state;
+    },
+    get cleaned() {
+      return cleaned;
+    },
+    get isStale() {
+      return !!staleNotice;
+    },
+    clean({ focus = true } = {}) {
+      if (!canClean || destroyed) return Promise.resolve({ ok: false, error: 'Cannot be cleaned' });
+      if (!running) running = runClean(focus).finally(() => (running = null));
+      return running;
+    },
+    download() {
+      if (cleaned) downloadBlob(cleaned.blob, cleaned.fileName, { urls, doc });
+    },
+    setCurrentOptions(options) {
+      currentOptions = options;
+      updateStale();
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      cleaned = null;
       for (const cleanup of cleanups) cleanup();
     },
   };
+  cleanButton.addEventListener('click', () => card.clean());
   remove.addEventListener('click', () => onRemove?.(card));
   return card;
 }
@@ -261,7 +443,16 @@ export function createErrorCard({ name, message, onRemove, doc = document }) {
   actions.append(el(doc, 'span', undefined, 'actions-spacer'), remove);
   element.append(title, el(doc, 'p', message, 'message error'), actions);
   /** @type {Card} */
-  const card = { element, result: null, report: null, destroy() {} };
+  const card = {
+    element,
+    name,
+    result: null,
+    report: null,
+    canClean: false,
+    state: 'idle',
+    cleaned: null,
+    destroy() {},
+  };
   remove.addEventListener('click', () => onRemove?.(card));
   return card;
 }

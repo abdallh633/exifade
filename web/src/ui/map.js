@@ -96,6 +96,8 @@ export function createMapControl({
       notice?.remove();
       notice = null;
       void showMap();
+      // The focused button just went away: keep focus inside the panel.
+      status.focus();
     });
     cancel.addEventListener('click', () => {
       notice?.remove();
@@ -109,6 +111,7 @@ export function createMapControl({
 
   const status = el(doc, 'p', '', 'map-status hint');
   status.setAttribute('aria-live', 'polite');
+  status.tabIndex = -1;
 
   const showMap = async () => {
     if (map || loading) return;
@@ -143,6 +146,9 @@ export function createMapControl({
       }).addTo(map);
       status.textContent = '';
       panel.append(coordinatesBlock());
+      // Leaflet makes the map box focusable (arrow keys pan the map); make sure of it.
+      if (box.tabIndex < 0) box.tabIndex = 0;
+      if (doc.activeElement === status) box.focus();
     } catch {
       status.textContent = 'The map could not be loaded.';
     } finally {
@@ -175,9 +181,11 @@ export function createMapControl({
     const open = trigger.getAttribute('aria-expanded') !== 'true';
     setOpen(open);
     if (!open) return;
-    if (map) return;
-    if (consentGiven) void showMap();
-    else showNotice();
+    if (map) return /** @type {HTMLElement|null} */ (panel.querySelector('.map-box'))?.focus();
+    if (consentGiven) {
+      void showMap();
+      status.focus();
+    } else showNotice();
   });
 
   return {

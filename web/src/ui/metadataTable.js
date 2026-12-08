@@ -149,8 +149,15 @@ export function createMetadataTable({ doc, report, categories, containers = [] }
     empty.hidden = shown > 0;
   }
 
+  // Focusable, so opening the table can move keyboard focus into it.
+  panel.tabIndex = -1;
+  let ready = false;
   linkDisclosure(trigger, panel, false, (open) => {
     trigger.textContent = `${open ? '▴ Hide' : '▾ All'} ${count} fields`;
+    if (open && ready) {
+      /** @type {HTMLElement} */ (panel.querySelector('.field-search') ?? panel).focus();
+    }
   });
+  ready = true;
   return { button: trigger, panel, count };
 }
