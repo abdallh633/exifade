@@ -29,3 +29,7 @@ desktop.ini
 
 # Private notes, kept on this PC only (never commit or publish)
 docs/security-notes/
+
+# Playwright
+playwright-report/
+test-results/
