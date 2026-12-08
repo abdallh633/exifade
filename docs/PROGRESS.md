@@ -44,3 +44,10 @@ One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT
 - Core: `readMetadata` now returns `thumbnailData` (≤ 256 KB); `format.js` has `withUnit` (also used in risk evidence: `35 m +2 more`, documented in `shared/RULES.md`) and `toDms`.
 - CSS split into `variables/base/components/layout.css`; responsive at 375px, visible focus, reduced motion.
 - Tests: web 401/401, CLI 117/117. Lint, Prettier, build clean. Browser: 0 requests before "Load map", then only `tile.openstreetmap.org`. Screenshots in `docs/screenshots/`.
+
+## Step 06 — Stripping engine ✅ (2026-12-08)
+- `web/src/core/walk.js`: one bounds-checked, loop-capped walker per format (JPEG segments/entropy/RST/trailer, PNG chunks, WebP RIFF chunks), now shared by `scan.js` and the strippers. All old tests passed unchanged after the refactor.
+- `web/src/core/strip/`: lossless `jpeg.js`, `png.js`, `webp.js` (keep/drop tables in `docs/FORMAT_NOTES.md`), `orientation.js` (minimal 26-byte TIFF / 36-byte APP1 with only Orientation 2–8), `index.js` (`stripMetadata`, never throws, optional injected re-encoder), `canvas.js` (re-encode fallback with injectable browser APIs), plus `crc32.js` and `verify.js` (`verifyClean` re-reads with the normal reader + risk rules).
+- Every valid fixture strips to `clean: true`, score 0, identical image data, idempotent; `clean.*` come out byte-identical. Trailers (19 bytes) removed. WebP VP8X flags and RIFF size fixed.
+- `npm run export-stripped` writes `fixtures/stripped/` (committed); `cli/tests/test_stripped_pixels.py` proves with Pillow that no pixel changed. CI re-exports and fails on any diff.
+- Tests: web 525/525 (incl. 3×500-round strip fuzz, 20 MB JPEG perf), CLI 151/151. Lint, Prettier, ruff, build clean. No UI changes.
