@@ -240,4 +240,4 @@ def print_clean_summary(console: Console, items: list[CleanItem], dry_run: bool)
         text += f" ({format_size(max(saved, 0))} of metadata removed, every output verified)"
     if failed:
         text += f", {failed} failed"
-    console.print(Text(text, style="bold red" if failed else "bold green"))
+    console.print(Text(text, style="bold red" if failed else "bold green"), soft_wrap=True)

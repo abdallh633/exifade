@@ -55,7 +55,8 @@ app = typer.Typer(
     add_completion=False,
 )
 console = Console()
-err_console = Console(stderr=True)
+# Messages are single lines (paths, errors): never wrap them, so pipes and logs stay intact.
+err_console = Console(stderr=True, soft_wrap=True)
 
 
 @app.callback()
@@ -314,7 +315,7 @@ def clean(
         items.append(item)
         if not as_json:
             target = Path(item.output).name if item.output else None
-            console.print(clean_line(item, _show(source.path), target))
+            console.print(clean_line(item, _show(source.path), target), soft_wrap=True)
 
     if as_json:
         typer.echo(json.dumps([clean_json(i) for i in items], indent=2, ensure_ascii=True))
