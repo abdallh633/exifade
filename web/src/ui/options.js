@@ -5,7 +5,7 @@
 
 import { el, iconEl, uniqueId } from './dom.js';
 
-export const OPTIONS_KEY = 'metascrub.options.v1';
+export const OPTIONS_KEY = 'exifade.options.v1';
 
 /** @typedef {{ keepOrientation: boolean, keepColorProfile: boolean }} CleaningOptions */
 

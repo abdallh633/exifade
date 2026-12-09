@@ -8,7 +8,7 @@
 
 import { setIconText } from './dom.js';
 
-export const THEME_KEY = 'metascrub.theme';
+export const THEME_KEY = 'exifade.theme';
 export const MODES = /** @type {const} */ (['auto', 'light', 'dark']);
 
 /** @typedef {typeof MODES[number]} ThemeMode */

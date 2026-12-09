@@ -4,7 +4,7 @@
 (function () {
   var mode = 'auto';
   try {
-    mode = window.localStorage.getItem('metascrub.theme') || 'auto';
+    mode = window.localStorage.getItem('exifade.theme') || 'auto';
   } catch {
     // Storage blocked (private mode, settings): just follow the system.
   }

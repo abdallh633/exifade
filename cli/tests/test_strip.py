@@ -8,12 +8,12 @@ import zlib
 import pytest
 from conftest import EXPECTED, STRIPPED_DIR, fixture_bytes
 
-from metascrub_cli.reader import read_metadata
-from metascrub_cli.rules import load_rules
-from metascrub_cli.strip import SALVAGE_WARNING, strip_metadata
-from metascrub_cli.strip.orientation import build_orientation_app1, build_orientation_tiff
-from metascrub_cli.verify import verify_clean
-from metascrub_cli.walk import walk_jpeg, walk_png
+from exifade_cli.reader import read_metadata
+from exifade_cli.rules import load_rules
+from exifade_cli.strip import SALVAGE_WARNING, strip_metadata
+from exifade_cli.strip.orientation import build_orientation_app1, build_orientation_tiff
+from exifade_cli.verify import verify_clean
+from exifade_cli.walk import walk_jpeg, walk_png
 
 RULES = load_rules()
 VALID = [n for n, i in EXPECTED.items() if i["valid"]]

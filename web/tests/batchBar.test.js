@@ -100,7 +100,7 @@ describe('batch bar', () => {
     $('.zip-button').click();
     await vi.waitFor(() => expect($('.batch-status').textContent).toMatch(/^Downloaded/));
     expect($('.batch-status').textContent).toBe(
-      'Downloaded metascrub_cleaned_2026-12-08.zip with 2 files. ' +
+      'Downloaded exifade_cleaned_2026-12-08.zip with 2 files. ' +
         '1 file was not added because it could not be verified clean. ' +
         '1 file was not added because it has not been cleaned yet.',
     );

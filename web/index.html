@@ -3,25 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MetaScrub: see and remove hidden photo metadata, in your browser</title>
-    <meta
-      name="description"
-      content="See the hidden data in your photos (GPS location, camera serial number, names, hidden thumbnails), get a privacy risk score and remove it losslessly. Everything happens in your browser: no uploads."
-    />
-    <link rel="canonical" href="https://abdallh633.github.io/metascrub/" />
+    <title>%SITE_TITLE%</title>
+    <meta name="description" content="%SITE_DESCRIPTION%" />
+    <!-- canonical, og:url/title/description/image, twitter:* and the JSON-LD block are
+         injected from site.config.js by seoPlugin() in seo.config.js. -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://abdallh633.github.io/metascrub/" />
-    <meta property="og:title" content="MetaScrub: see what your photos secretly reveal" />
-    <meta
-      property="og:description"
-      content="Find the GPS location, serial numbers and hidden thumbnails in your photos, and remove them without losing quality. Everything happens in your browser."
-    />
-    <meta property="og:image" content="https://abdallh633.github.io/metascrub/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="MetaScrub showing a photo with a CRITICAL privacy risk: exact location, camera serial number and owner name"
+      content="Exifade showing a photo with a CRITICAL privacy risk: exact location, camera serial number and owner name"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -38,7 +29,7 @@
       <div class="topbar-inner">
         <a class="logo" href="#top">
           <img src="/favicon.svg" alt="" width="28" height="28" />
-          <span>MetaScrub</span>
+          <span>Exifade</span>
         </a>
         <nav class="topbar-nav" aria-label="Sections">
           <a href="#how">How it works</a>
@@ -51,7 +42,7 @@
           </button>
           <a
             class="topbar-link"
-            href="https://github.com/abdallh633/metascrub"
+            href="https://github.com/abdallh633/exifade"
             target="_blank"
             rel="noopener noreferrer"
             >GitHub<span aria-hidden="true"> ↗</span
@@ -82,7 +73,7 @@
             <span class="step-number" aria-hidden="true">2</span>
             <h3>See the risk</h3>
             <p>
-              MetaScrub lists every hidden field, explains what it gives away and gives a privacy
+              Exifade lists every hidden field, explains what it gives away and gives a privacy
               score.
             </p>
           </li>
@@ -179,10 +170,7 @@
         </p>
         <p>
           Don't take our word for it:
-          <a
-            href="https://github.com/abdallh633/metascrub"
-            target="_blank"
-            rel="noopener noreferrer"
+          <a href="https://github.com/abdallh633/exifade" target="_blank" rel="noopener noreferrer"
             >read the source code on GitHub<span class="visually-hidden">
               (opens in a new tab)</span
             ></a
@@ -195,9 +183,9 @@
         <details>
           <summary>Does cleaning reduce quality?</summary>
           <p>
-            No. For JPEG, PNG and WebP, MetaScrub cuts the metadata blocks out of the file and
-            copies the image data unchanged. Only if a file can't be cleaned that way does it redraw
-            the image, and it tells you when it does.
+            No. For JPEG, PNG and WebP, Exifade cuts the metadata blocks out of the file and copies
+            the image data unchanged. Only if a file can't be cleaned that way does it redraw the
+            image, and it tells you when it does.
           </p>
         </details>
         <details>
@@ -216,7 +204,7 @@
           </p>
         </details>
         <details>
-          <summary>What can't MetaScrub remove?</summary>
+          <summary>What can't Exifade remove?</summary>
           <p>
             Anything you can see in the picture itself: faces, street signs, house numbers, screens,
             reflections in windows or glasses. Look at the photo before you share it.
@@ -242,7 +230,7 @@
 
     <footer class="site-footer">
       <p>
-        <a href="https://github.com/abdallh633/metascrub" target="_blank" rel="noopener noreferrer"
+        <a href="https://github.com/abdallh633/exifade" target="_blank" rel="noopener noreferrer"
           >GitHub<span class="visually-hidden"> (opens in a new tab)</span></a
         >
         · MIT licence · Made by Abdellah Mohamed ·

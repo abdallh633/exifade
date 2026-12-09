@@ -1,4 +1,6 @@
-# MetaScrub — Progress
+# Exifade — Progress
+
+> Called **MetaScrub** until Step 11; earlier sections keep the old name and paths.
 
 One short section per finished step. Details are in `docs/build-log/reports/STEP_XX_REPORT.md`.
 
@@ -117,3 +119,15 @@ One short section per finished step. Details are in `docs/build-log/reports/STEP
 - **Fix:** raw NUL bytes in a `reader.js` comment (from Step 09) made git treat the file as binary.
 - **pipx install from GitHub:** tested in an isolated pipx; it installs and `metascrub scan` works.
 - Tests: web 656/656, e2e 8/8, live smoke 1/1 (local build), CLI 393/393. Lint, Prettier, ruff, `npm audit` and `pip-audit` are clean. The build has the CSP and `v1.0.0`.
+
+## Step 11 — Cloudflare Pages, security headers, SEO basics, new name ✅ (2026-12-09)
+- **New name: Exifade.** `metascrub.pages.dev` belonged to an unrelated site (also called MetaScrub). By your choice, renamed everywhere: site, docs, CLI (`exifade`, package `exifade_cli`, `exifade-cli`), npm package, storage keys, and the GitHub repo (`abdallh633/exifade`). The drawn text in the committed fixture images stays as it is.
+- **Hosting:** Cloudflare Pages project `exifade` (classic Pages, created with `--force`), live at <https://exifade.pages.dev/>. Vite `base` is now `/`.
+- **One URL source:** `web/site.config.js` (`SITE_URL`, `BASE_PATH`, `PROJECT_NAME`, `OLD_URL`, `PAGES`).
+- **Headers:** `headersPlugin()` writes `dist/_headers` from `web/csp.config.js`. It adds the CSP with `frame-ancestors 'none'`, nosniff, XFO DENY, Referrer-Policy, Permissions-Policy, COOP, CORP and `NEL: {"max_age":0}` (which turns off Cloudflare's error reporting to another host), plus an immutable cache for `/assets/*`. It enforces Cloudflare's limits. The meta CSP is kept.
+- **SEO:** `seoPlugin()` (`web/seo.config.js`) injects the canonical, OG and Twitter tags and a JSON-LD `WebApplication`, sets a search-friendly title and description, and writes `robots.txt` and `sitemap.xml`.
+- **CI:** `deploy` is now a Cloudflare direct upload (pinned `wrangler@4.172.1`). It checks that the secrets exist, and `environment: production`. `smoke` also checks the live headers. `redirect` publishes `redirect-site/` to this repo's GitHub Pages.
+- **Old link:** a new tiny repo `abdallh633/metascrub` serves the same redirect pages, so `abdallh633.github.io/metascrub/` (and deep links) go to the new site.
+- **Version 1.1.0.**
+- Tests: web 671/671, e2e 8/8, live smoke 2/2 on the real site, CLI 393/393. Lint, Prettier and ruff are clean. Live map: 8 real OSM tiles, 0 console errors.
+

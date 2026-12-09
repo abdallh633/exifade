@@ -1,4 +1,4 @@
-# Format notes: how MetaScrub strips JPEG, PNG and WebP
+# Format notes: how Exifade strips JPEG, PNG and WebP
 
 All three formats are **containers**: a list of labelled blocks, where only some blocks hold
 the compressed picture. Lossless stripping means copying the picture blocks byte for byte
@@ -58,7 +58,7 @@ Notes the walker handles:
 | Trailer after EOI          | drop | not part of the image; often hidden data (appended ZIPs, MPF images, phone "motion photo" videos) |
 
 **Orientation.** If the photo is rotated with an EXIF tag (values 2–8), dropping EXIF would
-show it sideways. So MetaScrub writes a fresh 36-byte APP1 with only that one tag, right
+show it sideways. So Exifade writes a fresh 36-byte APP1 with only that one tag, right
 after SOI/APP0:
 
 ```

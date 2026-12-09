@@ -158,10 +158,10 @@ describe('sample button', () => {
   it('loads sample.jpg from the site and passes it on as a file', async () => {
     const onFiles = vi.fn();
     const fetchImpl = vi.fn(async () => new Response(new Uint8Array([0xff, 0xd8, 0xff])));
-    const row = createSampleButton({ onFiles, baseUrl: '/metascrub/', fetchImpl });
+    const row = createSampleButton({ onFiles, baseUrl: '/base/', fetchImpl });
     row.querySelector('button').click();
     await vi.waitFor(() => expect(onFiles).toHaveBeenCalled());
-    expect(fetchImpl).toHaveBeenCalledWith(`/metascrub/${SAMPLE_NAME}`);
+    expect(fetchImpl).toHaveBeenCalledWith(`/base/${SAMPLE_NAME}`);
     const [[files]] = onFiles.mock.calls;
     expect(files[0].name).toBe('sample.jpg');
     expect(files[0].size).toBe(3);

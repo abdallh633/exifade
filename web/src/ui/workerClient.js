@@ -7,7 +7,7 @@
 import { reencodeWithCanvas } from '../core/strip/canvas.js';
 
 export const FALLBACK_LOG =
-  'MetaScrub: the Web Worker could not start, so files are processed on the main thread.';
+  'Exifade: the Web Worker could not start, so files are processed on the main thread.';
 export const READY_TIMEOUT_MS = 10000;
 
 /** The real worker. The `new URL(..., import.meta.url)` form lets Vite bundle it. */

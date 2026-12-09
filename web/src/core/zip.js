@@ -17,12 +17,12 @@ export async function loadJsZip() {
 }
 
 /**
- * `metascrub_cleaned_YYYY-MM-DD.zip`, using the local date.
+ * `exifade_cleaned_YYYY-MM-DD.zip`, using the local date.
  * @param {Date} [date]
  */
 export function zipFileName(date = new Date()) {
   const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
-  return `metascrub_cleaned_${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`;
+  return `exifade_cleaned_${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`;
 }
 
 /**

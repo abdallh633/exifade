@@ -1,4 +1,4 @@
-"""MetaScrub command-line interface: ``metascrub scan`` / ``clean`` / ``version``.
+"""Exifade command-line interface: ``exifade scan`` / ``clean`` / ``version``.
 
 Exit codes:
   0  everything OK
@@ -61,7 +61,7 @@ err_console = Console(stderr=True, soft_wrap=True)
 
 @app.callback()
 def main() -> None:
-    """MetaScrub: find and remove hidden photo metadata."""
+    """Exifade: find and remove hidden photo metadata."""
     # A redirected stdout on Windows may not be able to encode emoji: replace, never crash.
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
@@ -74,8 +74,8 @@ def main() -> None:
 
 @app.command()
 def version() -> None:
-    """Show the MetaScrub CLI version."""
-    console.print(f"metascrub {__version__}")
+    """Show the Exifade CLI version."""
+    console.print(f"exifade {__version__}")
 
 
 # ---------------------------------------------------------------- finding files
@@ -394,7 +394,7 @@ def _strip_error_text(ftype: str, error: str | None, message: str | None) -> str
             "Use the website (it can redraw the image), or convert it to JPEG first."
         )
     if error == "unsupported":
-        return "not an image MetaScrub can read"
+        return "not an image Exifade can read"
     return f"the file is damaged ({message})" if message else "the file is damaged"
 
 

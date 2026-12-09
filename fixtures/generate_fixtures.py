@@ -1,4 +1,4 @@
-"""Generate MetaScrub's test images with known, FAKE metadata.
+"""Generate Exifade's test images with known, FAKE metadata.
 
 Run from the repo root:
 

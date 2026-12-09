@@ -1,4 +1,4 @@
-# MetaScrub risk rules
+# Exifade risk rules
 
 `rules.json` holds every privacy rule. The web app (`web/src/core/risk.js`) and the Python CLI both read it, so **both must apply it exactly as described here**. `rules.schema.json` (JSON Schema draft 2020-12) describes the file format.
 
@@ -95,7 +95,7 @@ An unknown match type never matches. The schema allows exactly one match type pe
 
 So `gps-extra` on `gps_full.jpg` gives `35 m +2 more`.
 
-**Structured values** (XMP structures; `display` is built by `formatValue` in `web/src/core/format.js` and `format_value` in `cli/metascrub_cli/format.py`):
+**Structured values** (XMP structures; `display` is built by `formatValue` in `web/src/core/format.js` and `format_value` in `cli/exifade_cli/format.py`):
 - An **editing event** is an object with an `action` or `softwareAgent` key (an `xmpMM:History` entry). It is shown as `"<action> with <softwareAgent> (<date>)"`. `<date>` is the date part of `when` (`2024-05-01T14:40:00` → `2024-05-01`). Missing parts are left out: `saved (2024-05-01)`, `FakeEditor 2.0`, `created`.
 - Any other object is shown as `key: value` pairs joined with `"; "`, leaving out `parseType` (an RDF detail, not data).
 - A list is its items joined with `", "`, so two events give `saved with A (2024-05-01), converted with B`.

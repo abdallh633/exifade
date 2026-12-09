@@ -1,9 +1,9 @@
-# CLAUDE.md — MetaScrub Project Rules
+# CLAUDE.md — Exifade Project Rules
 
 > Claude Code reads this file automatically. Follow it in every session.
 
 ## What this project is
-**MetaScrub** is a photo privacy website. It shows people the hidden metadata in their photos (GPS location, camera serial number, owner name, dates, editing history, embedded thumbnails), gives a **privacy risk score**, and removes the metadata **losslessly**, entirely **inside the browser**. Photos are never uploaded anywhere.
+**Exifade** is a photo privacy website. It shows people the hidden metadata in their photos (GPS location, camera serial number, owner name, dates, editing history, embedded thumbnails), gives a **privacy risk score**, and removes the metadata **losslessly**, entirely **inside the browser**. Photos are never uploaded anywhere.
 
 The repo also contains a small **Python CLI** that uses the same risk rules, for batch cleaning folders.
 
@@ -52,7 +52,7 @@ If something in a step file is wrong or impossible, **stop and explain**. Don't 
 
 ## Repo layout (target)
 ```
-metascrub/
+exifade/
 ├── CLAUDE.md
 ├── README.md
 ├── LICENSE                 (MIT)
@@ -81,7 +81,7 @@ metascrub/
 │   └── tests/
 ├── cli/
 │   ├── pyproject.toml
-│   ├── metascrub_cli/
+│   ├── exifade_cli/
 │   └── tests/
 └── .github/workflows/
     ├── ci.yml

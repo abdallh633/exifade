@@ -152,7 +152,7 @@ export async function stripMetadata(input, options = {}) {
     if (type !== 'unknown' && reencode) return viaReencode(reencode, bytes, type);
     const message =
       type === 'unknown'
-        ? 'Not an image MetaScrub can read'
+        ? 'Not an image Exifade can read'
         : `${type.toUpperCase()} files can't be cleaned losslessly`;
     return failure(type, bytes.length, 'unsupported', message);
   }

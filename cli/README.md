@@ -1,6 +1,6 @@
-# metascrub-cli
+# exifade-cli
 
-The command-line companion to the MetaScrub website. It scans whole folders of photos for
+The command-line companion to the Exifade website. It scans whole folders of photos for
 privacy-sensitive metadata (GPS location, camera serial numbers, names, dates, editing
 history, hidden thumbnails, data after the end of the image) and writes cleaned copies.
 
@@ -16,11 +16,11 @@ history, hidden thumbnails, data after the end of the image) and writes cleaned 
 
 ## Install
 
-Python 3.10 or newer. Current version: **1.0.0** (`metascrub version`).
+Python 3.10 or newer. Current version: **1.1.0** (`exifade version`).
 
 ```bash
 # straight from GitHub, as an isolated tool (recommended)
-pipx install "git+https://github.com/abdallh633/metascrub.git#subdirectory=cli"
+pipx install "git+https://github.com/abdallh633/exifade.git#subdirectory=cli"
 
 # from a clone of the repo (run in the repo root)
 pipx install ./cli               # as a tool
@@ -31,10 +31,10 @@ pip install -e "cli[dev]"        # for development (adds pytest, ruff, piexif, p
 ## Commands
 
 ```
-metascrub scan PATH... [--recursive] [--json] [--rules FILE]
-metascrub clean PATH... --out DIR [--recursive] [--no-keep-orientation]
+exifade scan PATH... [--recursive] [--json] [--rules FILE]
+exifade clean PATH... --out DIR [--recursive] [--no-keep-orientation]
                 [--no-keep-color-profile] [--json] [--dry-run] [--rules FILE]
-metascrub version
+exifade version
 ```
 
 `PATH` can be files and/or folders. In folders, images are found by their **content**
@@ -99,16 +99,16 @@ Fail the build if any photo in `uploads/` reveals a location or another high-ris
 ```yaml
 # GitHub Actions
 - run: pip install ./cli
-- run: metascrub scan uploads/ --recursive
+- run: exifade scan uploads/ --recursive
 ```
 
 ```yaml
 # .pre-commit-config.yaml
 - repo: local
   hooks:
-    - id: metascrub
-      name: metascrub (no risky photo metadata)
-      entry: metascrub scan
+    - id: exifade
+      name: exifade (no risky photo metadata)
+      entry: exifade scan
       language: system
       types_or: [jpeg, png, webp]
 ```
@@ -149,4 +149,4 @@ they are stale):
 |------|---------|
 | `fixtures/stripped/*` | `npm run export-stripped` |
 | `fixtures/expected_risk.json` | `npm run export-risk` |
-| `cli/metascrub_cli/data/tag_names.json` | `npm run export-tag-names` |
+| `cli/exifade_cli/data/tag_names.json` | `npm run export-tag-names` |

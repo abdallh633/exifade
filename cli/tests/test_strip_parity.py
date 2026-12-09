@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from conftest import IMAGES_DIR, STRIPPED_DIR
 
-from metascrub_cli.strip import strip_metadata
+from exifade_cli.strip import strip_metadata
 
 STRIPPED = sorted(p.name for p in STRIPPED_DIR.iterdir())
 

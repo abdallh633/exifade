@@ -83,7 +83,7 @@ export function formatGpsTime(value) {
  * An XMP editing event (xmpMM:History entry) as short text:
  * { action: 'saved', softwareAgent: 'FakeEditor 2.0', when: '2024-05-01T14:40:00' }
  * → "saved with FakeEditor 2.0 (2024-05-01)". Missing parts are left out.
- * Same rule in the CLI (cli/metascrub_cli/format.py); documented in shared/RULES.md.
+ * Same rule in the CLI (cli/exifade_cli/format.py); documented in shared/RULES.md.
  * @param {Record<string, unknown>} record
  * @param {number} depth
  * @returns {string|null} null when the object is not an editing event

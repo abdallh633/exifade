@@ -52,7 +52,7 @@ describe('makeZip', () => {
 
 describe('zipFileName', () => {
   it('uses the local date', () => {
-    expect(zipFileName(new Date(2026, 11, 8, 23, 59))).toBe('metascrub_cleaned_2026-12-08.zip');
-    expect(zipFileName(new Date(2027, 0, 5))).toBe('metascrub_cleaned_2027-01-05.zip');
+    expect(zipFileName(new Date(2026, 11, 8, 23, 59))).toBe('exifade_cleaned_2026-12-08.zip');
+    expect(zipFileName(new Date(2027, 0, 5))).toBe('exifade_cleaned_2027-01-05.zip');
   });
 });

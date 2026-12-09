@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability (privately)
-    url: https://github.com/abdallh633/metascrub/security/advisories/new
+    url: https://github.com/abdallh633/exifade/security/advisories/new
     about: Please don't open a public issue for security problems.

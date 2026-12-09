@@ -91,7 +91,7 @@ class MetadataResult:
 @cache
 def _tag_tables() -> dict[str, dict[str, dict[str, Any]]]:
     """exifr's tag names and value texts (exported by web/scripts/export-tag-names.mjs)."""
-    text = resources.files("metascrub_cli").joinpath("data", "tag_names.json").read_text("utf-8")
+    text = resources.files("exifade_cli").joinpath("data", "tag_names.json").read_text("utf-8")
     return json.loads(text)
 
 

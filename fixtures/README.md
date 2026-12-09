@@ -1,6 +1,6 @@
 # Test fixtures
 
-Small test images with **known metadata**. Every later part of MetaScrub (reader, risk engine, stripper, CLI) is tested against these files. They are committed, so tests never need to run the generator.
+Small test images with **known metadata**. Every later part of Exifade (reader, risk engine, stripper, CLI) is tested against these files. They are committed, so tests never need to run the generator.
 
 > ⚠️ **All metadata here is fake.** Names, serial numbers and IDs are made up. The GPS position is the **Eiffel Tower** (48.8584 N, 2.2945 E), chosen because it's a public landmark and not anyone's home.
 

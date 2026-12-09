@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/abdallh633/metascrub/shared/rules.schema.json",
-  "title": "MetaScrub privacy risk rules",
+  "$id": "https://github.com/abdallh633/exifade/shared/rules.schema.json",
+  "title": "Exifade privacy risk rules",
   "description": "Format of shared/rules.json. Read by the web app and the Python CLI. See shared/RULES.md for how the rules are applied. Rule ids must be unique; JSON Schema can't express that, so the tests check it.",
   "type": "object",
   "required": [

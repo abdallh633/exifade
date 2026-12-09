@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 from conftest import EXPECTED, fixture_bytes
 
-from metascrub_cli.filetype import detect_type
-from metascrub_cli.scan import scan_containers
-from metascrub_cli.walk import MAX_STRUCTURES, walk, walk_jpeg, walk_png, walk_webp
+from exifade_cli.filetype import detect_type
+from exifade_cli.scan import scan_containers
+from exifade_cli.walk import MAX_STRUCTURES, walk, walk_jpeg, walk_png, walk_webp
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))

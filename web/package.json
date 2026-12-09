@@ -1,6 +1,6 @@
 {
-  "name": "metascrub-web",
-  "version": "1.0.0",
+  "name": "exifade-web",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,6 +15,7 @@
     "export-risk": "node scripts/export-risk.mjs",
     "export-tag-names": "node scripts/export-tag-names.mjs",
     "make-icons": "node scripts/make-icons.mjs",
+    "build:redirect": "node scripts/build-redirect.mjs",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
     "screenshots": "playwright test -c screenshots.config.js",
@@ -38,7 +39,7 @@
     "jszip": "^3.10.2",
     "leaflet": "^1.9.4"
   },
-  "description": "MetaScrub web app: find and remove photo metadata in the browser",
+  "description": "Exifade web app: find and remove photo metadata in the browser",
   "engines": {
     "node": ">=20"
   }

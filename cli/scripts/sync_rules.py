@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "shared" / "rules.json"
-COPY = ROOT / "cli" / "metascrub_cli" / "data" / "rules.json"
+COPY = ROOT / "cli" / "exifade_cli" / "data" / "rules.json"
 
 
 def main(argv: list[str]) -> int:

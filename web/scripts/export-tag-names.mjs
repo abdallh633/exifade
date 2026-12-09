@@ -1,5 +1,5 @@
 /**
- * Write exifr's tag-number → name tables to cli/metascrub_cli/data/tag_names.json.
+ * Write exifr's tag-number → name tables to cli/exifade_cli/data/tag_names.json.
  *
  * The CLI parses EXIF and IPTC itself, but must use exactly the same field names as the
  * website (Pillow calls 0x0132 "DateTime", exifr calls it "ModifyDate"). Taking the names
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import exifr from 'exifr';
 
-const OUT = path.resolve(import.meta.dirname, '../../cli/metascrub_cli/data/tag_names.json');
+const OUT = path.resolve(import.meta.dirname, '../../cli/exifade_cli/data/tag_names.json');
 
 /** @param {Map<any, any>|undefined} map */
 function sorted(map) {

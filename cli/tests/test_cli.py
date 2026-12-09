@@ -10,10 +10,10 @@ import pytest
 from conftest import IMAGES_DIR
 from typer.testing import CliRunner
 
-from metascrub_cli.main import app
-from metascrub_cli.reader import read_metadata
-from metascrub_cli.rules import load_rules
-from metascrub_cli.verify import verify_clean
+from exifade_cli.main import app
+from exifade_cli.reader import read_metadata
+from exifade_cli.rules import load_rules
+from exifade_cli.verify import verify_clean
 
 runner = CliRunner()
 RULES = load_rules()
@@ -235,7 +235,7 @@ def test_clean_heic_is_unsupported(tmp_path: Path) -> None:
 
 
 def test_files_over_the_size_limit_are_skipped(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr("metascrub_cli.main.MAX_FILE_BYTES", 1000)
+    monkeypatch.setattr("exifade_cli.main.MAX_FILE_BYTES", 1000)
     result = runner.invoke(app, ["scan", str(IMAGES_DIR / "gps_full.jpg"), "--json"])
     assert result.exit_code == 1
     assert "larger than" in json.loads(result.stdout)[0]["error"]

@@ -4,7 +4,7 @@
  * A few kilobytes of zlib data can inflate to gigabytes (a "zip bomb"), so the output is
  * read chunk by chunk and the stream is cancelled as soon as it passes the cap: the whole
  * output is never buffered. Uses the standard DecompressionStream (browsers, workers and
- * Node 18+). The CLI does the same with zlib (cli/metascrub_cli/reader.py).
+ * Node 18+). The CLI does the same with zlib (cli/exifade_cli/reader.py).
  */
 
 export const MAX_INFLATED_BYTES = 100_000;

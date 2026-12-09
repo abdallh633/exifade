@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from conftest import EXPECTED, fixture_bytes
 
-from metascrub_cli.filetype import detect_type
+from exifade_cli.filetype import detect_type
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))

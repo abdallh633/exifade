@@ -6,8 +6,8 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from metascrub_cli import __version__
-from metascrub_cli.main import app
+from exifade_cli import __version__
+from exifade_cli.main import app
 
 runner = CliRunner()
 
@@ -15,7 +15,7 @@ runner = CliRunner()
 def test_version_command_prints_version() -> None:
     result = runner.invoke(app, ["version"])
     assert result.exit_code == 0
-    assert result.output.strip() == f"metascrub {__version__}"
+    assert result.output.strip() == f"exifade {__version__}"
 
 
 def test_versions_are_in_step() -> None:
@@ -25,7 +25,7 @@ def test_versions_are_in_step() -> None:
     match = re.search(r'^version = "([^"]+)"', pyproject, re.MULTILINE)
     assert match is not None
     web = json.loads((root / "web" / "package.json").read_text(encoding="utf-8"))
-    assert __version__ == match.group(1) == web["version"] == "1.0.0"
+    assert __version__ == match.group(1) == web["version"] == "1.1.0"
 
 
 def test_shared_rules_file_is_readable() -> None:

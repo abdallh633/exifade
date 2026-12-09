@@ -52,7 +52,7 @@ def strip_metadata(
     stripper = LOSSLESS.get(ftype)
     if stripper is None:
         message = (
-            "Not an image MetaScrub can read"
+            "Not an image Exifade can read"
             if ftype == "unknown"
             else f"{ftype.upper()} files can't be cleaned losslessly"
         )

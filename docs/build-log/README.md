@@ -1,6 +1,6 @@
 # Build log
 
-MetaScrub was built step by step with Claude Code as an AI pair-programmer. Each step started from a written plan (`steps/`) and ended with a report (`reports/`) describing what was built, how it was verified, and any deviations. I reviewed each step, ran the checks, and planned the next one.
+Exifade (called **MetaScrub** until Step 11, so the earlier plans and reports use that name) was built step by step with Claude Code as an AI pair-programmer. Each step started from a written plan (`steps/`) and ended with a report (`reports/`) describing what was built, how it was verified, and any deviations. I reviewed each step, ran the checks, and planned the next one.
 
 | Step | Plan | Report |
 |------|------|--------|
@@ -14,5 +14,6 @@ MetaScrub was built step by step with Claude Code as an AI pair-programmer. Each
 | 08 Python CLI | [plan](steps/STEP_08_python_cli.md) | [report](reports/STEP_08_REPORT.md) |
 | 09 Polish & security | [plan](steps/STEP_09_polish_security.md) | [report](reports/STEP_09_REPORT.md) |
 | 10 Launch | [plan](steps/STEP_10_launch.md) | [report](reports/STEP_10_REPORT.md) |
+| 11 Hosting, headers, SEO, new name | [plan](steps/STEP_11_hosting_seo.md) | [report](reports/STEP_11_REPORT.md) |
 
 The report format is in [reports/REPORT_TEMPLATE.md](reports/REPORT_TEMPLATE.md). A short summary of every step is in [../PROGRESS.md](../PROGRESS.md).

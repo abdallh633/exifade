@@ -204,7 +204,7 @@ export function createFileCard({
       el(
         doc,
         'p',
-        "This doesn't look like an image MetaScrub can read. Try a JPEG, PNG, WebP or HEIC photo.",
+        "This doesn't look like an image Exifade can read. Try a JPEG, PNG, WebP or HEIC photo.",
         'message error',
       ),
     );

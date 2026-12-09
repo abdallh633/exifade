@@ -1,4 +1,4 @@
-# MetaScrub — Full Project Plan
+# Exifade — Full Project Plan
 
 ## 1. The problem
 Every photo taken with a phone or camera carries hidden data (metadata) inside the file:
@@ -21,14 +21,14 @@ A website where you **drop a photo** and immediately see:
 
 All processing happens **in the browser**: *"Your photos never leave your device."* This privacy-by-design choice is the main selling point of the project.
 
-The repo also includes a **Python CLI** for batch-cleaning folders (`metascrub scan`, `metascrub clean`) that uses the same rules, which shows Python skills as well.
+The repo also includes a **Python CLI** for batch-cleaning folders (`exifade scan`, `exifade clean`) that uses the same rules, which shows Python skills as well.
 
 ## 3. Target users and demo story
 - Regular people selling items online, posting on forums, or sending photos to strangers
 - Journalists and activists protecting sources
 - Security teams doing OSINT awareness training
 
-**Demo story for the README:** "I took this photo at my desk. MetaScrub showed my exact location within 5 metres, my phone model and the time to the second. One click later, all of it was gone, and the image quality was unchanged."
+**Demo story for the README:** "I took this photo at my desk. Exifade showed my exact location within 5 metres, my phone model and the time to the second. One click later, all of it was gone, and the image quality was unchanged."
 
 ## 4. Features
 ### MVP (Phases 0–7)
@@ -51,8 +51,8 @@ The repo also includes a **Python CLI** for batch-cleaning folders (`metascrub s
 - Friendly errors (unsupported file, too big, corrupt file)
 
 ### Python CLI (Phase 7)
-- `metascrub scan <file|folder> [--json]`: risk report in the terminal (with `rich`)
-- `metascrub clean <file|folder> --out <dir> [--keep-orientation]`: lossless JPEG/PNG strip
+- `exifade scan <file|folder> [--json]`: risk report in the terminal (with `rich`)
+- `exifade clean <file|folder> --out <dir> [--keep-orientation]`: lossless JPEG/PNG strip
 
 ### Stretch ideas (after v1.0, optional)
 - Selective removal (e.g. keep date, remove GPS)
@@ -86,7 +86,7 @@ The repo also includes a **Python CLI** for batch-cleaning folders (`metascrub s
 **Map tiles and the Referer (for the Step 09 CSP).** OpenStreetMap's tile policy requires a valid `Referer` from browser apps. The tile layer sets `referrerPolicy: 'strict-origin-when-cross-origin'`, which sends only the site origin (no path, no photo data). So **don't** add `<meta name="referrer" content="no-referrer">` or a `no-referrer` header, or the tiles may be blocked. Tiles are `<img>` loads, so the CSP needs `img-src 'self' blob: https://tile.openstreetmap.org` (blob: for previews and the hidden thumbnail). `connect-src` can stay `'self'`.
 
 ## 6. Key technical design: lossless stripping
-Re-saving a JPEG with a canvas compresses it again, which loses quality and changes the file. MetaScrub instead **edits the file structure directly**:
+Re-saving a JPEG with a canvas compresses it again, which loses quality and changes the file. Exifade instead **edits the file structure directly**:
 
 **JPEG:** The file is a list of segments: `FF D8` (start), then segments `FF xx [2-byte length] [data]`, until `FF DA` (start of scan), followed by the image data and `FF D9` (end).
 - **Remove:** APP1 (`FFE1`: EXIF and XMP), APP3–APP13 (`FFE3`–`FFED`, including Photoshop/IPTC in APP13), APP15 (`FFEF`), COM (`FFFE`, comments)
@@ -135,14 +135,14 @@ Detailed step files are written one at a time, based on the report from the prev
 | 05 | Results UI | Risk badge, findings, grouped table, opt-in map |
 | 06 | Stripping engine | JPEG/PNG/WebP lossless strip, orientation, fallback, verify |
 | 07 | Download & batch | Clean button, ZIP, verification badge, size comparison |
-| 08 | Python CLI | `metascrub scan` / `clean` using the same rules |
+| 08 | Python CLI | `exifade scan` / `clean` using the same rules |
 | 09 | Polish & security | Design, dark mode, accessibility, CSP, errors, "How it works" |
 | 10 | Deploy & docs | GitHub Pages, README with GIF, SECURITY.md, release v1.0 |
 
 Estimated time: 2–3 weeks at a relaxed pace.
 
 ## 9. Definition of done (v1.0)
-- Live site on `https://<username>.github.io/metascrub/`
+- Live site on `https://<username>.github.io/metascrub/` (moved to `https://exifade.pages.dev/` in Step 11)
 - All tests pass in CI (green badge in README)
 - A test fixture with GPS → after cleaning, verify shows 0 sensitive fields, and the image pixels are unchanged (JPEG scan data is byte-identical)
 - README has a demo GIF, a "how it works" diagram, and a privacy explanation

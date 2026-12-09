@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="web/public/favicon.svg" alt="MetaScrub logo: a shield with a photo inside" width="88" height="88">
+  <img src="web/public/favicon.svg" alt="Exifade logo: a shield with a photo inside" width="88" height="88">
 </p>
 
-<h1 align="center">MetaScrub</h1>
+<h1 align="center">Exifade</h1>
 
 <p align="center"><b>See what your photos secretly reveal, and remove it. 100% in your browser.</b></p>
 
 <p align="center">
-  <a href="https://github.com/abdallh633/metascrub/actions/workflows/ci.yml"><img src="https://github.com/abdallh633/metascrub/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="https://abdallh633.github.io/metascrub/"><img src="https://img.shields.io/badge/live%20demo-online-0969da" alt="Live demo"></a>
+  <a href="https://github.com/abdallh633/exifade/actions/workflows/ci.yml"><img src="https://github.com/abdallh633/exifade/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://exifade.pages.dev/"><img src="https://img.shields.io/badge/live-exifade.pages.dev-0969da" alt="Live site: exifade.pages.dev"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Lighthouse-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-brightgreen" alt="Lighthouse scores: 100 for performance, accessibility, best practices and SEO">
   <img src="https://img.shields.io/badge/tracking-none-brightgreen" alt="No tracking">
@@ -16,11 +16,13 @@
 
 ## 🔗 Live demo
 
-### **[abdallh633.github.io/metascrub](https://abdallh633.github.io/metascrub/)**
+### **[exifade.pages.dev](https://exifade.pages.dev/)**
 
 No photo handy? Click **"Try a sample"** on the page.
 
-![MetaScrub showing a photo with a CRITICAL risk score of 100: exact location, camera serial number, owner name and more](docs/screenshots/result-critical.png)
+> Exifade was called **MetaScrub** until v1.1.0. Old links to the site and the repo still lead here.
+
+![Exifade showing a photo with a CRITICAL risk score of 100: exact location, camera serial number, owner name and more](docs/screenshots/result-critical.png)
 
 ## Why it matters
 
@@ -43,7 +45,7 @@ Most photos carry more than the picture:
 - Keeps rotation and colour profile (optional), dark mode, keyboard and screen-reader friendly
 
 **Command line**
-- `metascrub scan` / `metascrub clean` for whole folders, with JSON output and CI-friendly exit codes
+- `exifade scan` / `exifade clean` for whole folders, with JSON output and CI-friendly exit codes
 - Same rules, same results and byte-identical output as the website
 
 ## How it works
@@ -64,16 +66,16 @@ flowchart LR
 ```
 
 JPEG, PNG and WebP files are containers: a list of labelled blocks, of which only some hold the
-compressed picture. MetaScrub walks those blocks, copies the picture blocks **byte for byte**
+compressed picture. Exifade walks those blocks, copies the picture blocks **byte for byte**
 and leaves out the metadata blocks, so nothing is decoded or re-compressed and not one pixel
 changes. Typical tools instead redraw the image on a canvas and save it again, which loses
-quality and can still miss data. MetaScrub only redraws as a fallback (for formats it can't
+quality and can still miss data. Exifade only redraws as a fallback (for formats it can't
 clean losslessly) and tells you when it does. The keep/drop table for every block type is in
 [docs/FORMAT_NOTES.md](docs/FORMAT_NOTES.md).
 
 ## Privacy by design
 
-- **No uploads.** There is no server: the site is static files on GitHub Pages. Photos are
+- **No uploads.** There is no server: the site is static files on Cloudflare Pages. Photos are
   read, cleaned and checked on your device.
 - **The browser enforces it.** A strict Content Security Policy (`default-src 'none'`,
   `connect-src 'self'`, no outside hosts) blocks the page from sending data anywhere, even if
@@ -111,17 +113,17 @@ clean losslessly) and tells you when it does. The keep/drop table for every bloc
 ## Command-line tool
 
 ```bash
-pipx install "git+https://github.com/abdallh633/metascrub.git#subdirectory=cli"
+pipx install "git+https://github.com/abdallh633/exifade.git#subdirectory=cli"
 ```
 
 ```text
-metascrub scan PATH... [--recursive] [--json]
-metascrub clean PATH... --out DIR [--recursive] [--dry-run] [--no-keep-orientation] [--no-keep-color-profile]
-metascrub version
+exifade scan PATH... [--recursive] [--json]
+exifade clean PATH... --out DIR [--recursive] [--dry-run] [--no-keep-orientation] [--no-keep-color-profile]
+exifade version
 ```
 
 ```text
-$ metascrub scan fixtures/images/gps_full.jpg
+$ exifade scan fixtures/images/gps_full.jpg
 ┌─ fixtures/images/gps_full.jpg ─────────────────────────────────────┐
 │ CRITICAL  risk score 100/100                                       │
 │ 📍 Exact location revealed  48.8584, 2.2945                        │
@@ -137,7 +139,7 @@ $ metascrub scan fixtures/images/gps_full.jpg
 | `1` | errors (unreadable files, failed cleans, bad arguments) |
 | `2` | `scan` only: at least one photo is high or critical risk |
 
-So it can guard a repository: `metascrub scan uploads/ --recursive` fails a CI job, or a
+So it can guard a repository: `exifade scan uploads/ --recursive` fails a CI job, or a
 pre-commit hook, when a risky photo is about to be published. See
 [cli/README.md](cli/README.md) for the pre-commit config and all options.
 
@@ -146,7 +148,7 @@ pre-commit hook, when a risky photo is about to be published. See
 ```bash
 cd web
 npm ci
-npm run dev          # http://localhost:5173/metascrub/
+npm run dev          # http://localhost:5173/
 npm test             # unit tests (Vitest)
 npm run e2e          # end-to-end tests on the production build (Playwright)
 
@@ -158,7 +160,7 @@ pytest cli           # CLI tests, incl. parity with the website
 ## Project structure
 
 ```text
-metascrub/
+exifade/
 ├── web/                 the website (Vite + vanilla JS)
 │   ├── src/core/        pure logic: reader, risk, strip/, verify, worker (no DOM)
 │   ├── src/ui/          DOM code only
@@ -181,8 +183,8 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [SECURITY.md](SECURITY.md)
   browser can open that format (the CLI scans them but doesn't clean them).
 - **Extended XMP** (XMP split over several JPEG segments) is removed, but not merged and shown
   as one block.
-- **GitHub Pages limits:** the CSP is a `<meta>` tag, so `frame-ancestors` (clickjacking
-  protection) and violation reporting aren't available. See [SECURITY.md](SECURITY.md).
+- **No violation reporting:** there is no server, so CSP violations aren't reported anywhere
+  (the end-to-end tests catch them instead). See [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
@@ -193,7 +195,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [SECURITY.md](SECURITY.md)
 
 ## Built with AI assistance
 
-MetaScrub was built step by step with Claude Code as an AI pair-programmer. Every step started
+Exifade was built step by step with Claude Code as an AI pair-programmer. Every step started
 from a written plan and ended with a report of what was built, how it was verified and what
 changed; I reviewed each step, ran the checks and planned the next one. The plans and reports
 are in [docs/build-log/](docs/build-log/).

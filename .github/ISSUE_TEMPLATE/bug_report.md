@@ -23,10 +23,10 @@ A clear description of the problem.
 
 **Where**
 - [ ] Website: browser and version:
-- [ ] CLI: `metascrub version` output, Python version, OS:
+- [ ] CLI: `exifade version` output, Python version, OS:
 
 **File type**
 JPEG / PNG / WebP / HEIC / other, and where the photo came from (phone model, editor), if you know.
 
 **Screenshots or output**
-For the CLI, `metascrub scan --json FILE` output helps (check it for personal data first).
+For the CLI, `exifade scan --json FILE` output helps (check it for personal data first).

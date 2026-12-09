@@ -1,8 +1,34 @@
 # Changelog
 
-All notable changes to this project are documented here.
+All notable changes to this project are documented here. The project was called
+MetaScrub until v1.1.0.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.0] — 2026-12-09
+
+### Changed
+- **New name: MetaScrub is now Exifade.** `metascrub.pages.dev` was already taken by an
+  unrelated site, so the project took a name of its own: the website, the CLI (command
+  `exifade`, Python package `exifade-cli`) and the repository (`abdallh633/exifade`). The
+  saved theme and option settings start fresh, because their storage keys changed.
+- **Hosting moved to Cloudflare Pages: <https://exifade.pages.dev/>.** The site is now
+  served from the root of its own host (Vite `base: '/'`). Deploys still run from GitHub
+  Actions, only after every test passes.
+- The old address <https://abdallh633.github.io/metascrub/> (and any page under it) now
+  redirects to the new site, served by the small `abdallh633/metascrub` repository.
+- Search-friendly title and description.
+- All URLs come from one file, `web/site.config.js`.
+
+### Added
+- **Real HTTP security headers** (`_headers`, generated from the same source as the CSP):
+  the CSP with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and
+  `Cross-Origin-Resource-Policy`; a year-long immutable cache for hashed assets.
+- `sitemap.xml` and a working `robots.txt`, generated at build.
+- Structured data (JSON-LD `WebApplication`), canonical, Open Graph and Twitter tags
+  generated at build.
+- The live smoke test now also checks the response headers.
 
 ## [1.0.0] — 2026-12-09
 
@@ -62,4 +88,5 @@ First public release. Live at <https://abdallh633.github.io/metascrub/>.
   every test fails on any CSP violation, console error or request to another website.
 - A live smoke test after every deploy to GitHub Pages.
 
+[1.1.0]: https://github.com/abdallh633/exifade/releases/tag/v1.1.0
 [1.0.0]: https://github.com/abdallh633/metascrub/releases/tag/v1.0.0

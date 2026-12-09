@@ -34,8 +34,11 @@ jobs:
       - run: npm run export-stripped
       - run: npm run export-risk
       - run: npm run export-tag-names
-      - run: git diff --exit-code -- ../fixtures/stripped ../fixtures/expected_risk.json ../cli/metascrub_cli/data/tag_names.json
-      - run: test -z "$(git status --porcelain -- ../fixtures/stripped ../fixtures/expected_risk.json ../cli/metascrub_cli/data)"
+      - run: git diff --exit-code -- ../fixtures/stripped ../fixtures/expected_risk.json ../cli/exifade_cli/data/tag_names.json
+      - run: test -z "$(git status --porcelain -- ../fixtures/stripped ../fixtures/expected_risk.json ../cli/exifade_cli/data)"
+      # The old-address redirect pages must match site.config.js.
+      - run: npm run build:redirect
+      - run: git diff --exit-code -- ../redirect-site
 
   cli:
     name: CLI (ruff, pytest)
@@ -81,29 +84,42 @@ jobs:
           path: web/playwright-report/
           retention-days: 14
 
-  # Publishes web/dist to GitHub Pages, only from main and only when every test job passed.
+  # Publishes web/dist to Cloudflare Pages, only from main and only when every test job
+  # passed. Needs two repository secrets (Settings → Secrets and variables → Actions).
   deploy:
-    name: Deploy to GitHub Pages
+    name: Deploy to Cloudflare Pages
     needs: [web, cli, e2e]
     # A push to main deploys; so does a manual run (workflow_dispatch) on main.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: production
+      url: ${{ steps.site.outputs.url }}
     concurrency:
-      group: pages
+      group: cloudflare-pages
       cancel-in-progress: false
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
+      site_url: ${{ steps.site.outputs.url }}
     defaults:
       run:
         working-directory: web
     steps:
+      - name: Check the Cloudflare secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: .
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Add $name in Settings → Secrets and variables → Actions"
+              missing=1
+            fi
+          done
+          exit $missing
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -111,16 +127,27 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      # The URL and project name come from site.config.js, like everything else.
+      - id: site
+        run: |
+          node --input-type=module -e "
+            const s = await import('./site.config.js');
+            console.log('url=' + s.SITE_URL);
+            console.log('project=' + s.PROJECT_NAME);
+          " >> "$GITHUB_OUTPUT"
       - run: npm run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: web/dist
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      # Wrangler pinned to an exact version: it runs with the deploy token.
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx --yes wrangler@4.172.1 pages deploy dist
+          --project-name=${{ steps.site.outputs.project }}
+          --branch=main
 
-  # Checks the live site after each deploy: CSP present, sample → clean → verified, and
-  # no console errors, CSP violations or requests to other websites.
+  # Checks the live site after each deploy: the security headers, CSP, sample → clean →
+  # verified, and no console errors, CSP violations or requests to other websites.
   smoke:
     name: Live smoke test
     needs: deploy
@@ -139,10 +166,38 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e:live
         env:
-          BASE_URL: ${{ needs.deploy.outputs.page_url }}
+          BASE_URL: ${{ needs.deploy.outputs.site_url }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-live-report
           path: web/playwright-report/
           retention-days: 14
+
+  # This repo's GitHub Pages address (abdallh633.github.io/exifade/) serves only a redirect
+  # to the live site, so no stale copy stays online: redirect-site/, generated from
+  # site.config.js and checked by the web job. The original address
+  # (abdallh633.github.io/metascrub/) is served by the tiny abdallh633/metascrub repo, which
+  # holds a copy of the same pages.
+  redirect:
+    name: Redirect the old GitHub Pages address
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: redirect-site
+      - id: pages
+        uses: actions/deploy-pages@v5

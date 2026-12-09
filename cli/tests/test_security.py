@@ -10,10 +10,10 @@ import zlib
 import pytest
 from conftest import fixture_bytes
 
-from metascrub_cli.reader import MAX_INFLATED_BYTES, read_metadata
-from metascrub_cli.rules import load_rules
-from metascrub_cli.strip import strip_metadata
-from metascrub_cli.verify import verify_clean
+from exifade_cli.reader import MAX_INFLATED_BYTES, read_metadata
+from exifade_cli.rules import load_rules
+from exifade_cli.strip import strip_metadata
+from exifade_cli.verify import verify_clean
 
 RULES = load_rules()
 
@@ -104,7 +104,7 @@ def test_impossible_exif_count_is_fast() -> None:
 def test_byte_flip_fuzz(name: str) -> None:
     """200 rounds of random damage: no exception, no hang, and a "clean" output is clean."""
     original = fixture_bytes(name)
-    rng = random.Random(f"metascrub-{name}")
+    rng = random.Random(f"exifade-{name}")
     for _ in range(200):
         data = bytearray(original)
         for _ in range(rng.randint(1, 12)):

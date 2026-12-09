@@ -3,6 +3,7 @@
  * violation, console error or request to another origin fails it.
  */
 import { readFileSync } from 'node:fs';
+import { ASSET_HEADERS, SECURITY_HEADERS } from '../csp.config.js';
 import { expect, test } from './fixtures.js';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -13,7 +14,7 @@ test('live site: CSP, sample → CRITICAL → clean → verified, nothing sent',
   page,
   guard,
 }) => {
-  // GitHub Pages can take a minute or two to serve a new build: retry until the footer
+  // The CDN can take a minute or two to serve a new build: retry until the footer
   // shows this commit's version.
   let served = '';
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
@@ -26,7 +27,7 @@ test('live site: CSP, sample → CRITICAL → clean → verified, nothing sent',
   }
   expect(served, 'the deployed footer version').toBe(`v${version}`);
 
-  await expect(page).toHaveTitle(/^MetaScrub/);
+  await expect(page).toHaveTitle(/^Exifade/);
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
     'content',
     /default-src 'none'; script-src 'self'.*connect-src 'self'/,
@@ -38,4 +39,24 @@ test('live site: CSP, sample → CRITICAL → clean → verified, nothing sent',
   await card.locator('.clean-button').click();
   await expect(card.locator('.verify-text')).toHaveText(/Verified clean/);
   guard.expectNoUploads();
+});
+
+test('live site: security headers on pages, immutable cache on assets', async ({ request }) => {
+  const page = await request.get(`./?v=${Date.now()}`);
+  expect(page.ok()).toBe(true);
+  const headers = page.headers();
+  // Exactly the headers from csp.config.js, the same source as dist/_headers.
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    expect(headers[name.toLowerCase()], name).toBe(value);
+  }
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+
+  const html = await page.text();
+  const asset = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  expect(asset, 'a hashed script in index.html').toBeTruthy();
+  const assetResponse = await request.get(`.${asset}`);
+  expect(assetResponse.ok()).toBe(true);
+  const assetHeaders = assetResponse.headers();
+  expect(assetHeaders['cache-control']).toBe(ASSET_HEADERS['Cache-Control']);
+  expect(assetHeaders['x-content-type-options']).toBe('nosniff');
 });

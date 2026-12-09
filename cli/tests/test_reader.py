@@ -9,7 +9,7 @@ import zlib
 import pytest
 from conftest import EXPECTED, fixture_bytes
 
-from metascrub_cli.reader import canonical_key, read_metadata
+from exifade_cli.reader import canonical_key, read_metadata
 
 
 def _value(name: str, key: str):
@@ -110,7 +110,7 @@ def test_compressed_itxt_is_decompressed() -> None:
 
 
 def test_xmp_editing_events_are_short_text() -> None:
-    from metascrub_cli.format import format_value
+    from exifade_cli.format import format_value
 
     event = {
         "parseType": "Resource",

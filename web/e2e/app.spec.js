@@ -81,7 +81,7 @@ test('4. batch: 5 photos → Clean all → ZIP with unique names', async ({ page
     page.waitForEvent('download'),
     page.locator('.zip-button').click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^metascrub_cleaned_\d{4}-\d{2}-\d{2}\.zip$/);
+  expect(download.suggestedFilename()).toMatch(/^exifade_cleaned_\d{4}-\d{2}-\d{2}\.zip$/);
   const zip = await JSZip.loadAsync(readFileSync(/** @type {string} */ (await download.path())));
   const names = Object.keys(zip.files);
   expect(names).toHaveLength(5);
@@ -104,9 +104,8 @@ test('5. map: opt-in notice, then the map (tiles answered locally)', async ({ pa
   await expect
     .poll(() => guard.requests.filter((r) => r.url.includes('openstreetmap')).length)
     .toBeGreaterThan(0);
-  const foreign = guard.requests.filter(
-    (r) => !r.url.startsWith(page.url().split('/metascrub/')[0]),
-  );
+  const origin = new URL(page.url()).origin;
+  const foreign = guard.requests.filter((r) => new URL(r.url).origin !== origin);
   for (const request of foreign) {
     expect(request.url).toMatch(/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/);
     expect(request.method).toBe('GET');
@@ -159,7 +158,7 @@ test('8. no-upload proof: upload, clean, download, sample and ZIP send nothing',
   // The only requests are the page's own files: HTML, scripts, styles, icons, the sample.
   for (const { url } of guard.requests) {
     expect(new URL(url).pathname).toMatch(
-      /^\/metascrub\/(|assets\/[\w.-]+\.(js|css|png|svg)|favicon\.svg|theme-init\.js|sample\.jpg)$/,
+      /^\/(|assets\/[\w.-]+\.(js|css|png|svg)|favicon\.svg|theme-init\.js|sample\.jpg)$/,
     );
   }
 });

@@ -1,6 +1,6 @@
 """Load and check the shared privacy rules (shared/rules.json).
 
-The installed package carries a copy in ``metascrub_cli/data/rules.json`` (kept equal to
+The installed package carries a copy in ``exifade_cli/data/rules.json`` (kept equal to
 the shared file by ``cli/scripts/sync_rules.py``; CI fails if they differ). ``--rules``
 can point at another file.
 """
@@ -68,9 +68,7 @@ def load_rules(path: str | Path | None = None) -> dict[str, Any]:
     """Load rules from ``path``, or the copy packaged with the CLI."""
     try:
         if path is None:
-            text = (
-                resources.files("metascrub_cli").joinpath("data", "rules.json").read_text("utf-8")
-            )
+            text = resources.files("exifade_cli").joinpath("data", "rules.json").read_text("utf-8")
         else:
             text = Path(path).read_text(encoding="utf-8")
         rules = json.loads(text)

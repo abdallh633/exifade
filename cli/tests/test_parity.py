@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from metascrub_cli.reader import read_metadata
-from metascrub_cli.risk import assess_risk
-from metascrub_cli.rules import load_rules
+from exifade_cli.reader import read_metadata
+from exifade_cli.risk import assess_risk
+from exifade_cli.rules import load_rules
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = REPO_ROOT / "fixtures"
@@ -50,6 +50,6 @@ def test_risk_matches_the_website(name: str) -> None:
 
 
 def test_packaged_rules_equal_the_shared_rules() -> None:
-    packaged = REPO_ROOT / "cli" / "metascrub_cli" / "data" / "rules.json"
+    packaged = REPO_ROOT / "cli" / "exifade_cli" / "data" / "rules.json"
     assert packaged.read_bytes() == (REPO_ROOT / "shared" / "rules.json").read_bytes()
     assert load_rules() == RULES
