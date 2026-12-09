@@ -4,7 +4,7 @@
  * exifr names most tags after the EXIF/IPTC/XMP standard, but not all. This map turns
  * exifr's names into the names MetaScrub uses everywhere (fixtures/expected.json, the
  * risk rules, the UI). It was built from what exifr 7.1.3 really returns for the
- * fixtures (see docs/reports/STEP_03_REPORT.md), not from guesses.
+ * fixtures (see docs/build-log/reports/STEP_03_REPORT.md), not from guesses.
  *
  * Keys that are not in the map keep their exifr name.
  */

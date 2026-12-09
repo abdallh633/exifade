@@ -1,6 +1,6 @@
 # MetaScrub — Progress
 
-One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT.md`.
+One short section per finished step. Details are in `docs/build-log/reports/STEP_XX_REPORT.md`.
 
 ## Step 01 — Setup ✅ (2026-12-07)
 - Vite + vanilla JS app in `web/` showing "Hello MetaScrub", with `base: '/metascrub/'` for GitHub Pages.
@@ -104,3 +104,16 @@ One short section per finished step. Details are in `docs/reports/STEP_XX_REPORT
 - **Lighthouse 12.8.2** (production preview): desktop and mobile both 100/100/100/100. Meta description, Open Graph tags (1200×630 `og-image.png`) and `robots.txt` added.
 - **Screenshots:** 9 screenshots in `docs/screenshots/` (`npm run screenshots`).
 - Tests: web 656/656, e2e 8/8 (32/32 with `--repeat-each=4`), CLI 392/392. Lint, Prettier, ruff and the build are clean; parity and export checks unchanged.
+
+## Step 10 — Launch: GitHub Pages, docs & v1.0.0 ✅ (2026-12-09)
+- **Deploy:** the CI workflow got two jobs and a manual trigger.
+  - `deploy` needs web, cli and e2e, runs on main only, and has job-level `pages`/`id-token` permissions. It uses configure-pages@v6, upload-pages-artifact@v5 and deploy-pages@v5.
+  - `smoke` runs `npm run e2e:live` (`web/e2e/live.spec.js`) against the deployed URL. It retries until the new version is served.
+  - The `workflow_dispatch` trigger lets you redeploy by hand. GitHub Pages is switched on (source: GitHub Actions).
+- **Version 1.0.0** for the web app (footer) and the CLI. A test keeps the three version strings in step. Added `CHANGELOG.md` and `docs/RELEASE_NOTES_v1.0.0.md`.
+- **Docs:** new README, `docs/ARCHITECTURE.md`, `SECURITY.md` (threat model, hardening, meta-CSP limits, private reporting), `CONTRIBUTING.md` and the bug-report template. Both Mermaid diagrams render.
+- **Build log:** `docs/steps/` and `docs/reports/` moved to `docs/build-log/` with `git mv`, plus a README. Paths updated.
+- **Git-ignored:** `.claude/` and `private/`. The `private/` folder holds the LinkedIn post, CV lines and interview prep.
+- **Fix:** raw NUL bytes in a `reader.js` comment (from Step 09) made git treat the file as binary.
+- **pipx install from GitHub:** tested in an isolated pipx; it installs and `metascrub scan` works.
+- Tests: web 656/656, e2e 8/8, live smoke 1/1 (local build), CLI 393/393. Lint, Prettier, ruff, `npm audit` and `pip-audit` are clean. The build has the CSP and `v1.0.0`.

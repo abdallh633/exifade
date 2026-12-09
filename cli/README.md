@@ -16,12 +16,16 @@ history, hidden thumbnails, data after the end of the image) and writes cleaned 
 
 ## Install
 
-Python 3.10 or newer.
+Python 3.10 or newer. Current version: **1.0.0** (`metascrub version`).
 
 ```bash
-pipx install ./cli               # as a tool, from the repo root
+# straight from GitHub, as an isolated tool (recommended)
+pipx install "git+https://github.com/abdallh633/metascrub.git#subdirectory=cli"
+
+# from a clone of the repo (run in the repo root)
+pipx install ./cli               # as a tool
 pip install ./cli                # or into the current environment
-pip install -e "cli[dev]"        # for development (adds pytest, ruff, piexif)
+pip install -e "cli[dev]"        # for development (adds pytest, ruff, piexif, pip-audit)
 ```
 
 ## Commands

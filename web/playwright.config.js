@@ -5,6 +5,8 @@ const PORT = 4174;
 
 export default defineConfig({
   testDir: 'e2e',
+  // The live smoke test has its own config (playwright.live.config.js).
+  testIgnore: 'live.spec.js',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

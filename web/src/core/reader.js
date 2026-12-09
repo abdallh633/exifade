@@ -337,9 +337,9 @@ async function inflateText(data, notes, keyword) {
 /**
  * Read a PNG text chunk (tEXt, zTXt or iTXt). Compressed text is inflated (at most
  * 100 KB); if that fails the field shows "compressed text chunk".
- * tEXt: keyword   text (Latin-1)
- * zTXt: keyword   method compressed-text (Latin-1)
- * iTXt: keyword   compressed-flag method language   translated-keyword   text (UTF-8)
+ * tEXt: keyword \0 text (Latin-1)
+ * zTXt: keyword \0 method compressed-text (Latin-1)
+ * iTXt: keyword \0 compressed-flag method language \0 translated-keyword \0 text (UTF-8)
  * @param {string} type
  * @param {Uint8Array} data
  * @param {string[]} notes

@@ -33,3 +33,9 @@ docs/security-notes/
 # Playwright
 playwright-report/
 test-results/
+
+# Local Claude Code tooling (preview server config)
+.claude/
+
+# Private career material (LinkedIn post, CV lines, interview prep): never commit
+private/

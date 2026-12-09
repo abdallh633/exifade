@@ -14,7 +14,7 @@ async function report(name) {
 }
 const ids = (r) => r.findings.map((f) => f.id);
 
-// The expected table from docs/steps/STEP_04_risk_engine.md.
+// The expected table from docs/build-log/steps/STEP_04_risk_engine.md.
 const TABLE = [
   ['clean.jpg', 'low', [], 'ALL'],
   ['clean.png', 'low', [], 'ALL'],

@@ -7,21 +7,21 @@
 
 The repo also contains a small **Python CLI** that uses the same risk rules, for batch cleaning folders.
 
-Full plan: `docs/PROJECT_PLAN.md`. Current step instructions: `docs/steps/`. Step reports: `docs/reports/`.
+Full plan: `docs/PROJECT_PLAN.md`. Current step instructions: `docs/build-log/steps/`. Step reports: `docs/build-log/reports/`.
 
 ## How we work (step-by-step workflow)
-The project is built in **steps**. Step files are written outside Claude Code (by my planning assistant) and added to `docs/steps/` one at a time. Each step is done in a **fresh Claude Code chat**.
+The project is built in **steps**. Step files are written outside Claude Code (by my planning assistant) and added to `docs/build-log/steps/` one at a time. Each step is done in a **fresh Claude Code chat**.
 
 At the start of every chat:
 1. Read this file, `docs/PROJECT_PLAN.md` and `docs/PROGRESS.md`.
-2. Read the latest reports in `docs/reports/`, so you know what earlier steps did.
+2. Read the latest reports in `docs/build-log/reports/`, so you know what earlier steps did.
 3. Do **only** the step file I name. Don't start the next step on your own.
 
 At the end of every step:
 1. Run all tests (`npm test` in `web/`, `pytest` in `cli/` once they exist). They must pass.
 2. Check every item in the step's **Acceptance criteria**.
 3. Update `docs/PROGRESS.md` (a short summary per step).
-4. **Write the step report** `docs/reports/STEP_XX_REPORT.md` using the template in `docs/reports/REPORT_TEMPLATE.md`. Fill in every section, and be honest about anything unfinished or changed. I give this report to my planning assistant to get the next step.
+4. **Write the step report** `docs/build-log/reports/STEP_XX_REPORT.md` using the template in `docs/build-log/reports/REPORT_TEMPLATE.md`. Fill in every section, and be honest about anything unfinished or changed. I give this report to my planning assistant to get the next step.
 5. Suggest a commit message in Conventional Commits style (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 
 If something in a step file is wrong or impossible, **stop and explain**. Don't silently change the design. If you had to deviate, record it in the report's "Deviations" section.
@@ -61,8 +61,9 @@ metascrub/
 │   ├── PROJECT_PLAN.md
 │   ├── PROGRESS.md
 │   ├── ARCHITECTURE.md
-│   ├── steps/STEP_XX_*.md       (one task file per step)
-│   └── reports/STEP_XX_REPORT.md (written by Claude Code after each step)
+│   └── build-log/
+│       ├── steps/STEP_XX_*.md       (one task file per step)
+│       └── reports/STEP_XX_REPORT.md (written by Claude Code after each step)
 ├── shared/
 │   └── rules.json          (privacy risk rules, used by web + CLI)
 ├── fixtures/

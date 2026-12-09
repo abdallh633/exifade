@@ -20,6 +20,7 @@ export default [
       'csp.config.js',
       'eslint.config.js',
       'playwright.config.js',
+      'playwright.live.config.js',
       'scripts/**/*.mjs',
       'e2e/**/*.js',
     ],
