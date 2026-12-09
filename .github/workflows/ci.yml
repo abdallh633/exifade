@@ -119,6 +119,16 @@ jobs:
               missing=1
             fi
           done
+          # A token is one word of letters, digits, '_' and '-'. Say what's wrong without
+          # printing it (only the length and a yes/no).
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            odd=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d 'A-Za-z0-9_-' | wc -c)
+            echo "CLOUDFLARE_API_TOKEN: ${#CLOUDFLARE_API_TOKEN} characters, unexpected characters: $odd"
+            if [ "$odd" -ne 0 ]; then
+              echo "::error::CLOUDFLARE_API_TOKEN isn't a bare API token (it has spaces or other characters). Copy only the token value and set the secret again."
+              missing=1
+            fi
+          fi
           exit $missing
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
