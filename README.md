@@ -4,7 +4,7 @@
 
 <h1 align="center">Exifade</h1>
 
-<p align="center"><b>See what your photos secretly reveal, and remove it. 100% in your browser.</b></p>
+<p align="center"><b>See what your photos reveal. Remove it. Everything happens in your browser.</b></p>
 
 <p align="center">
   <a href="https://github.com/abdallh633/exifade/actions/workflows/ci.yml"><img src="https://github.com/abdallh633/exifade/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -14,47 +14,58 @@
   <img src="https://img.shields.io/badge/tracking-none-brightgreen" alt="No tracking">
 </p>
 
-## 🔗 Live demo
+## Try it
 
-### **[exifade.pages.dev](https://exifade.pages.dev/)**
+Open **[exifade.pages.dev](https://exifade.pages.dev/)** and drop in a photo. If you don't have
+one at hand, click "Try a sample photo".
 
-No photo at hand? Click **"Try a sample photo"** on the page.
-
-> Exifade was called **MetaScrub** until v1.1.0. Old links to the site and the repo still lead here.
+> Exifade was called MetaScrub until v1.1.0. Old links to the site and the repo still work.
 
 ![Exifade showing a photo with a Critical risk score of 100: its file anatomy, the hidden thumbnail, and findings for the exact location, the camera serial number and a name](docs/screenshots/result-critical.png)
 
 ## Why it matters
 
-Most photos carry more than the picture:
+A photo file holds more than the picture. It can also hold:
 
-- 📍 **Your location.** Phones store GPS coordinates in every photo. Shared online, a photo of your garden can show where you live, to within a few metres.
-- 🔢 **Your camera's serial number.** It links photos to one camera, so pictures posted under different names can be traced to the same person.
-- 🖼️ **A hidden thumbnail.** Files often keep a small preview image. Some editors don't update it, so it can still show what you cropped out or blurred.
-- 🧩 **Data after the image.** Bytes stuck after the end of the picture (appended files, phone "motion photo" videos) are ignored by viewers but readable by anyone.
+- **Your location.** Phones save GPS coordinates in every photo. A photo of your garden can
+  show where you live, to within a few metres.
+- **Your camera's serial number.** It links photos to one camera, so photos posted under
+  different names can be traced back to the same person.
+- **A hidden thumbnail.** Many files keep a small preview copy of the photo. Some editors
+  don't update it, so it can still show the part you cropped out or blurred.
+- **Data after the image.** Some files have extra bytes after the end of the picture, such as
+  an attached file or the short video of a phone "motion photo". Photo viewers don't show
+  them, but anyone with the file can read them.
 
 ![The hidden preview image inside a cropped photo still shows the word UNCROPPED](docs/screenshots/hidden-thumbnail.png)
 
-## Features
+## What it does
 
-**Website**
-- Drop, paste or choose photos: JPEG, PNG, WebP (also reads HEIC, AVIF, GIF, TIFF)
-- Privacy risk score (0–100) with plain-language findings and advice
-- **File anatomy:** a bar that shows the file's blocks to scale (image data, EXIF, thumbnail, XMP…), coloured by risk, and before/after once cleaned
-- Every field in a searchable table, the hidden thumbnail, and an opt-in map of the GPS position
-- **Lossless** cleaning, verified after every clean; batch "Clean all" and ZIP download
-- Keeps rotation and colour profile (optional), dark mode, keyboard and screen-reader friendly
-- [Guides](https://exifade.pages.dev/guides/) in plain English: removing location, what EXIF is, hidden thumbnails, a checklist before sharing
+On the website you can:
 
-**Command line**
-- `exifade scan` / `exifade clean` for whole folders, with JSON output and CI-friendly exit codes
-- Same rules, same results and byte-identical output as the website
+- add photos by dropping, pasting or choosing them. Exifade cleans JPEG, PNG and WebP, and it
+  can also read HEIC, AVIF, GIF and TIFF.
+- get a privacy score from 0 to 100, with each problem explained in plain words.
+- see the file's anatomy: a bar that shows the blocks inside the file at their real size,
+  coloured by risk, and the same bar before and after cleaning.
+- look through every field in a searchable table, view the hidden thumbnail, and, if you
+  choose to, see the GPS position on a map.
+- clean photos without losing quality. Each cleaned file is checked again. You can clean many
+  photos at once and download them as one ZIP file.
+- keep the rotation and the colour profile if you want them.
+- use dark mode, the keyboard or a screen reader.
+- read short [guides](https://exifade.pages.dev/guides/) on removing location from photos,
+  what EXIF data is, hidden thumbnails, and what to check before you share a photo.
+
+There is also a command-line tool. `exifade scan` and `exifade clean` work on whole folders,
+can print JSON, and return exit codes you can use in CI. It uses the same rules as the website
+and gives the same results, down to the same bytes in the cleaned files.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    F["📷 Your photo"] --> W
+    F["Your photo"] --> W
     subgraph B["Your browser: no network requests"]
         direction LR
         subgraph W["Web Worker"]
@@ -64,53 +75,53 @@ flowchart LR
             S --> V["Verify<br/>re-read + same rules"]
         end
     end
-    V --> D["⬇️ Clean download"]
+    V --> D["Clean download"]
 ```
 
-JPEG, PNG and WebP files are containers: a list of labelled blocks, of which only some hold the
-compressed picture. Exifade walks those blocks, copies the picture blocks **byte for byte**
-and leaves out the metadata blocks, so nothing is decoded or re-compressed and not one pixel
-changes. Typical tools instead redraw the image on a canvas and save it again, which loses
-quality and can still miss data. Exifade only redraws as a fallback (for formats it can't
-clean losslessly) and tells you when it does. The keep/drop table for every block type is in
-[docs/FORMAT_NOTES.md](docs/FORMAT_NOTES.md).
+A JPEG, PNG or WebP file is a list of labelled blocks. Only some of them hold the picture.
+Exifade copies the picture blocks byte for byte and leaves out the blocks that hold metadata.
+The image is never decoded or saved again, so not a single pixel changes.
 
-## Privacy by design
+Many other tools draw the image on a canvas and save it again. That loses quality, and some
+data can still slip through. Exifade only does this for formats it can't clean the lossless
+way, and it tells you when it does. [docs/FORMAT_NOTES.md](docs/FORMAT_NOTES.md) lists which
+blocks are kept and which are removed for each format.
 
-- **No uploads.** There is no server: the site is static files on Cloudflare Pages. Photos are
-  read, cleaned and checked on your device.
-- **The browser enforces it.** A strict Content Security Policy (`default-src 'none'`,
-  `connect-src 'self'`, no outside hosts) blocks the page from sending data anywhere, even if
-  there were a bug.
-- **The map is opt-in.** OpenStreetMap tiles load only after you click "Load map", and only
-  tiles are requested, never your photo.
-- **Tested, not promised.** Every end-to-end test fails on any request to another website, any
-  request with a body, any CSP violation or any console error.
+## Privacy
+
+- **Nothing is uploaded.** There is no server. The site is a set of static files on
+  Cloudflare Pages, and your photos are read, cleaned and checked on your own device.
+- **The browser blocks it anyway.** The page has a strict Content Security Policy
+  (`default-src 'none'`, `connect-src 'self'`, no outside hosts). Even if there were a bug,
+  the browser would not let the page send your data anywhere.
+- **The map is your choice.** Map tiles come from OpenStreetMap, and only after you click
+  "Load map". The page asks for tiles only, never for your photo.
+- **The tests check it.** Every end-to-end test fails if the page makes a request to another
+  website, sends data in a request, breaks the CSP or logs an error.
 
 ![Network log while a photo is dropped, cleaned and downloaded: 0 requests, 0 to other websites, 0 bytes sent](docs/screenshots/network-empty.png)
 
-## Security engineering highlights
+## Security
 
-- **Magic-byte file detection.** The file type comes from its first bytes, never from the
-  extension, so a PNG named `.jpg` is handled as a PNG.
-- **Hand-written, bounds-checked parsers.** The JPEG, PNG and WebP walkers check every read
-  and cap every loop (10,000 blocks), so a truncated or crafted file gives "damaged", never a
-  crash or a hang.
-- **Fuzz testing.** 500-round mutation tests hammer the reader and the stripper with broken
-  files. They found a third-party parser that could stall for over a second on crafted EXIF
-  entry counts; a structure guard (`sanitizeTiff`) now neutralises such entries first and cut
-  the worst case to a few milliseconds.
-- **Verification after cleaning.** Every output is re-read with the same reader and risk
-  rules, and only "Verified clean" files can go into the ZIP.
-- **Independent pixel proof.** The CLI tests decode each original and cleaned fixture with
-  Pillow and check that every pixel is identical.
-- **Hidden data most cleaners miss.** JFXX thumbnails, MPF multi-picture data (depth maps,
-  extra previews), and trailer / motion-photo data after the end of the image.
-- **Defence in depth.** Compressed PNG text is capped at 100 KB (zip bombs), XMP in the CLI is
-  parsed with `defusedxml` (XML bombs), `innerHTML` and other HTML sinks are banned by a lint
-  rule, `npm audit` and `pip-audit` run in CI, and Dependabot keeps dependencies current.
-- **Two implementations, proven identical.** The JavaScript engine and the Python CLI give the
-  same risk results and byte-identical cleaned files for every fixture, checked in CI.
+- **The file type comes from the file's first bytes**, not from its name. A PNG named `.jpg`
+  is treated as a PNG.
+- **The parsers are written by hand and check every read.** Every loop has a limit (10,000
+  blocks), so a broken or crafted file is reported as damaged. It can't crash or freeze the
+  page.
+- **Fuzz tests** feed the reader and the cleaner 500 rounds of broken files. They found that a
+  third-party parser could hang for over a second on crafted EXIF data. A guard
+  (`sanitizeTiff`) now fixes those entries first, and the worst case takes a few milliseconds.
+- **Every cleaned file is read again** with the same reader and rules. Only files that come
+  back "Verified clean" can go into the ZIP.
+- **The pixels are checked separately.** The CLI tests open each original and cleaned test
+  photo with Pillow and compare every pixel.
+- **It finds data that many cleaners miss:** JFXX thumbnails, MPF data (depth maps, extra
+  previews) and data after the end of the image, such as motion-photo videos.
+- **More limits:** compressed PNG text is capped at 100 KB (against zip bombs), the CLI reads
+  XMP with `defusedxml` (against XML bombs), a lint rule bans `innerHTML` and other HTML sinks,
+  `npm audit` and `pip-audit` run in CI, and Dependabot keeps the dependencies up to date.
+- **Two engines, same results.** The JavaScript website and the Python CLI give the same risk
+  results and byte-identical cleaned files for every test photo. CI checks this.
 
 ## Command-line tool
 
@@ -124,28 +135,17 @@ exifade clean PATH... --out DIR [--recursive] [--dry-run] [--no-keep-orientation
 exifade version
 ```
 
-```text
-$ exifade scan fixtures/images/gps_full.jpg
-┌─ fixtures/images/gps_full.jpg ─────────────────────────────────────┐
-│ CRITICAL  risk score 100/100                                       │
-│ 📍 Exact location revealed  48.8584, 2.2945                        │
-│ 🔢 Camera serial number or unique ID  SN-TEST-0001 +2 more         │
-│ 👤 A name is stored in the photo  Test User +1 more                │
-│ ...                                                                │
-└────────────────────────────────────────────────────────────────────┘
-```
-
 | Exit code | Meaning |
 |-----------|---------|
 | `0` | OK |
 | `1` | errors (unreadable files, failed cleans, bad arguments) |
 | `2` | `scan` only: at least one photo is high or critical risk |
 
-So it can guard a repository: `exifade scan uploads/ --recursive` fails a CI job, or a
-pre-commit hook, when a risky photo is about to be published. See
-[cli/README.md](cli/README.md) for the pre-commit config and all options.
+You can use it to stop risky photos from being published. For example,
+`exifade scan uploads/ --recursive` fails a CI job or a pre-commit hook when it finds one.
+[cli/README.md](cli/README.md) has the pre-commit setup and all the options.
 
-## Run locally
+## Run it yourself
 
 ```bash
 cd web
@@ -156,21 +156,21 @@ npm run e2e          # end-to-end tests on the production build (Playwright)
 
 cd ..
 pip install -e "cli[dev]"
-pytest cli           # CLI tests, incl. parity with the website
+pytest cli           # CLI tests, including checks against the website's results
 ```
 
 ## Project structure
 
 ```text
 exifade/
-├── web/                 the website (Vite + vanilla JS)
-│   ├── src/core/        pure logic: reader, risk, strip/, verify, worker (no DOM)
-│   ├── src/ui/          DOM code only
+├── web/                 the website (Vite + plain JavaScript)
+│   ├── src/core/        logic only: reader, risk, strip/, verify, worker (no DOM)
+│   ├── src/ui/          page code only
 │   ├── tests/           Vitest unit, fuzz and fixture tests
-│   └── e2e/             Playwright tests (+ live smoke test)
-├── cli/                 the Python CLI (same engine, ported)
+│   └── e2e/             Playwright tests (and a test for the live site)
+├── cli/                 the Python CLI (the same engine, in Python)
 ├── shared/rules.json    the privacy rules, used by both
-├── fixtures/            generated test photos (fake data only) + expected results
+├── fixtures/            generated test photos (fake data only) and expected results
 └── docs/                architecture, format notes, screenshots, build log
 ```
 
@@ -182,25 +182,18 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [SECURITY.md](SECURITY.md)
 - **It can't remove what you can see.** Faces, street signs, house numbers, screens and
   reflections are part of the picture. Look at the photo before you share it.
 - **HEIC, AVIF, GIF and TIFF** can only be cleaned by redrawing the image, and only if your
-  browser can open that format (the CLI scans them but doesn't clean them).
-- **Extended XMP** (XMP split over several JPEG segments) is removed, but not merged and shown
-  as one block.
-- **No violation reporting:** there is no server, so CSP violations aren't reported anywhere
-  (the end-to-end tests catch them instead). See [SECURITY.md](SECURITY.md).
+  browser can open the format. The CLI can scan them but not clean them.
+- **Extended XMP** (XMP split over several JPEG segments) is removed, but the table doesn't
+  show it as one joined block.
+- **CSP violations aren't reported anywhere,** because there is no server to send them to.
+  The end-to-end tests catch them instead. See [SECURITY.md](SECURITY.md).
 
-## Roadmap
+## Plans
 
-- Selective removal (for example keep the date, remove the GPS)
-- Installable PWA that works fully offline
-- Arabic interface (right-to-left)
-- More formats (lossless HEIC/AVIF cleaning)
-
-## Built with AI assistance
-
-Exifade was built step by step with Claude Code as an AI pair-programmer. Every step started
-from a written plan and ended with a report of what was built, how it was verified and what
-changed; I reviewed each step, ran the checks and planned the next one. The plans and reports
-are in [docs/build-log/](docs/build-log/).
+- Remove only some fields (for example, keep the date and remove the GPS)
+- An installable app that works fully offline
+- An Arabic interface (right to left)
+- Lossless cleaning for HEIC and AVIF
 
 ## License and author
 
