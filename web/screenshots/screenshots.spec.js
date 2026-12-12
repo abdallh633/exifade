@@ -17,7 +17,7 @@ async function loadGpsFull(page) {
   await page.goto('./');
   await page.locator('#file-input').setInputFiles(GPS_FULL);
   const card = page.locator('.card').first();
-  await expect(card.locator('.risk-level')).toHaveText('CRITICAL');
+  await expect(card.locator('.risk-level')).toHaveText('Critical');
   return card;
 }
 
@@ -35,7 +35,7 @@ test('critical result with findings open, and the hidden thumbnail', async ({ pa
   const card = await loadGpsFull(page);
   const toggles = card.locator('.finding-toggle');
   for (const i of [0, 1, 2]) await toggles.nth(i).click();
-  await card.scrollIntoViewIfNeeded();
+  await card.evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: shot('result-critical') });
 
   for (const i of [0, 1, 2]) await toggles.nth(i).click();
@@ -50,7 +50,7 @@ test('cleaned and verified', async ({ page }) => {
   const card = await loadGpsFull(page);
   await card.locator('.clean-button').click();
   await expect(card.locator('.verify-text')).toHaveText(/Verified clean/);
-  await card.locator('.clean-result').scrollIntoViewIfNeeded();
+  await card.locator('.clean-result').evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: shot('cleaned-verified') });
 });
 
@@ -61,7 +61,7 @@ test('map (real OpenStreetMap tiles, after opting in)', async ({ page }) => {
   const map = card.locator('.leaflet-container');
   await expect(map).toBeVisible();
   await page.waitForLoadState('networkidle');
-  await map.scrollIntoViewIfNeeded();
+  await map.evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: shot('map') });
 });
 
@@ -126,17 +126,69 @@ test('network: every request during upload, clean and download', async ({ page, 
 });
 
 test('og-image 1200×630', async ({ browser, baseURL }) => {
-  // A 1600×840 page drawn at 0.75 scale: the headline and the result both fit in 1200×630.
+  // Drawn from the real page, so it uses the site's fonts, colours and anatomy bar: the
+  // wordmark, the headline and the example before/after bars from "How it works".
   const context = await browser.newContext({
     baseURL,
-    viewport: { width: 1600, height: 840 },
-    deviceScaleFactor: 0.75,
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
     colorScheme: 'light',
     reducedMotion: 'reduce',
   });
   const page = await context.newPage();
-  await loadGpsFull(page);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.goto('./');
+  await expect(page.locator('#how-anatomy .anatomy-compare')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    const wordmark = /** @type {HTMLElement} */ (document.querySelector('.wordmark')).cloneNode(
+      true,
+    );
+    const bars = /** @type {HTMLElement} */ (
+      document.querySelector('#how-anatomy .anatomy-compare')
+    ).cloneNode(true);
+    const frame = document.createElement('div');
+    const title = document.createElement('p');
+    title.textContent = 'See what your photos reveal. Remove it.';
+    const line = document.createElement('p');
+    line.textContent =
+      'GPS location, camera serial number, names, hidden thumbnails. Found and removed in your browser, without uploading and without touching the image.';
+    // CSSOM styles: the page's CSP allows them (no style attributes in markup).
+    Object.assign(frame.style, {
+      width: '1200px',
+      height: '630px',
+      boxSizing: 'border-box',
+      padding: '64px 80px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '28px',
+      background: 'var(--bg)',
+    });
+    Object.assign(/** @type {HTMLElement} */ (wordmark).style, { fontSize: '30px', gap: '12px' });
+    wordmark.querySelector('svg')?.setAttribute('width', '36');
+    wordmark.querySelector('svg')?.setAttribute('height', '36');
+    Object.assign(title.style, {
+      margin: '12px 0 0',
+      font: '700 60px/1.08 var(--font)',
+      letterSpacing: '-0.025em',
+      color: 'var(--fg)',
+      maxWidth: '980px',
+    });
+    Object.assign(line.style, {
+      margin: '0',
+      font: '400 24px/1.45 var(--font)',
+      color: 'var(--fg-2)',
+      maxWidth: '980px',
+    });
+    // Zoomed so the bars read at thumbnail size; 1040px wide once zoomed.
+    Object.assign(/** @type {HTMLElement} */ (bars).style, {
+      marginTop: 'auto',
+      zoom: '1.6',
+      width: '650px',
+    });
+    frame.append(wordmark, title, line, bars);
+    document.body.replaceChildren(frame);
+    window.scrollTo(0, 0);
+  });
   await page.screenshot({ path: shot('og-image') });
   copyFileSync(shot('og-image'), fileURLToPath(new URL('../public/og-image.png', import.meta.url)));
   await context.close();

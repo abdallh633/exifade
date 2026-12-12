@@ -3,7 +3,8 @@
  * when the browser allows it; otherwise the defaults are used.
  */
 
-import { el, iconEl, uniqueId } from './dom.js';
+import { el, uniqueId } from './dom.js';
+import { icon } from './icons.js';
 
 export const OPTIONS_KEY = 'exifade.options.v1';
 
@@ -104,7 +105,15 @@ export function createOptionsPanel({ store, doc = document }) {
   const details = /** @type {HTMLDetailsElement} */ (
     el(doc, 'details', undefined, 'options-panel')
   );
-  details.append(iconEl(doc, 'summary', '⚙️ Cleaning options'));
+  const summary = el(doc, 'summary');
+  summary.append(
+    icon(doc, 'sliders-horizontal'),
+    el(doc, 'span', 'Cleaning options'),
+    icon(doc, 'chevron-down'),
+  );
+  details.append(summary);
+  const body = el(doc, 'div', undefined, 'options-body');
+  details.append(body);
   const current = store.get();
   for (const { key, label, hint } of FIELDS) {
     const id = uniqueId('option');
@@ -122,7 +131,7 @@ export function createOptionsPanel({ store, doc = document }) {
     const help = el(doc, 'p', hint, 'hint');
     help.id = hintId;
     row.append(input, text, help);
-    details.append(row);
+    body.append(row);
   }
   // Keep the boxes in step if the options change elsewhere.
   store.subscribe((options) => {

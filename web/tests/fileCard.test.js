@@ -4,7 +4,7 @@ import { assessRisk } from '../src/core/risk.js';
 import { createErrorCard, createFileCard, extensionMismatch } from '../src/ui/fileCard.js';
 import { NO_FINDINGS_TEXT } from '../src/ui/findingsList.js';
 import { THUMBNAIL_CAPTION, isJpeg } from '../src/ui/thumbnailPreview.js';
-import { renderRiskBadge } from '../src/ui/riskBadge.js';
+import { NO_FINDINGS_SENTENCE, renderRiskBadge } from '../src/ui/riskBadge.js';
 import { fakeLeaflet, fixtureCard, flush, installUrlSpies, rules } from './uiHelpers.js';
 
 let spies;
@@ -40,16 +40,21 @@ describe('risk badge', () => {
   it('gps_full.jpg: level text and score, level colour class', async () => {
     const { element } = await fixtureCard('gps_full.jpg');
     const badge = element.querySelector('.risk-badge');
-    expect(badge.querySelector('.risk-level').textContent).toBe('CRITICAL');
+    expect(badge.querySelector('.risk-level').textContent).toBe('Critical');
     expect(badge.querySelector('.risk-score').textContent).toBe('100/100');
-    expect(badge.classList.contains('level-critical')).toBe(true);
+    expect(badge.querySelector('.level-chip').classList.contains('level-critical')).toBe(true);
+    // The summary sentence is built from the top findings.
+    expect(element.querySelector('.risk-sentence').textContent).toBe(
+      "The exact location, the camera's serial number and a name are stored in this file. 4 more findings below.",
+    );
     expect(badge.getAttribute('aria-label')).toBe('Privacy risk critical, score 100 out of 100');
     expect(element.classList.contains('level-critical')).toBe(true);
   });
 
   it('clean.jpg: LOW 0/100 and the friendly no-findings message', async () => {
     const { element } = await fixtureCard('clean.jpg');
-    expect(element.querySelector('.risk-badge').textContent).toBe('LOW0/100');
+    expect(element.querySelector('.risk-badge').textContent).toBe('Low0/100');
+    expect(element.querySelector('.risk-sentence').textContent).toBe(NO_FINDINGS_SENTENCE);
     expect(element.querySelector('.message.ok').textContent).toBe(NO_FINDINGS_TEXT);
     expect(element.querySelectorAll('.finding')).toHaveLength(0);
   });
@@ -58,7 +63,7 @@ describe('risk badge', () => {
     const { element } = await fixtureCard('not_image.txt');
     const badge = element.querySelector('.risk-badge');
     expect(badge.textContent).toBe('Not an image');
-    expect(badge.classList.contains('level-none')).toBe(true);
+    expect(badge.querySelector('.level-chip').classList.contains('level-none')).toBe(true);
     expect(element.classList.contains('level-none')).toBe(true);
     expect(element.querySelector('.error').textContent).toMatch(/doesn't look like an image/);
     expect(element.querySelector('.findings')).toBeNull();
@@ -87,7 +92,7 @@ describe('card header', () => {
 
   it('truncated.jpg: assessed and marked as damaged', async () => {
     const { element } = await fixtureCard('truncated.jpg');
-    expect(element.querySelector('.risk-level').textContent).toBe('CRITICAL');
+    expect(element.querySelector('.risk-level').textContent).toBe('Critical');
     expect(element.textContent).toContain('Damaged file');
   });
 
@@ -193,9 +198,13 @@ describe('actions and cleanup', () => {
   it('has map, fields and remove buttons for gps_full.jpg', async () => {
     const { element } = await fixtureCard('gps_full.jpg');
     const labels = [...element.querySelectorAll('.card-actions button')].map((b) => b.textContent);
-    expect(labels[0]).toBe('🗺 Show on map');
-    expect(labels[1]).toMatch(/^▾ All \d+ fields$/);
-    expect(labels.at(-1)).toBe('✕ Remove');
+    expect(labels[0]).toBe('Show on map');
+    expect(labels[1]).toMatch(/^All \d+ fields$/);
+    expect(labels.at(-1)).toBe('Remove');
+    // Every action button has an icon, hidden from screen readers.
+    for (const b of element.querySelectorAll('.card-actions button')) {
+      expect(b.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
   it('no map button without GPS', async () => {
@@ -208,17 +217,17 @@ describe('actions and cleanup', () => {
     const card = await fixtureCard('gps_full.jpg', { loadLeaflet: async () => L });
     card.element.querySelector('[data-id="embedded-thumbnail"] .thumb-button').click();
     card.element.querySelector('.map-button').click();
-    card.element.querySelector('.map-notice .primary').click();
+    card.element.querySelector('.map-notice .button-primary').click();
     await flush();
     expect(L.map).toHaveBeenCalledOnce();
 
     const created = spies.create.mock.results.map((r) => r.value);
-    expect(created).toHaveLength(2); // preview + thumbnail
+    expect(created).toHaveLength(3); // preview + thumbnail inset + thumbnail panel
     card.destroy();
     expect(spies.revoke.mock.calls.map((c) => c[0]).sort()).toEqual(created.sort());
     expect(L.instance.remove).toHaveBeenCalledOnce();
     card.destroy(); // twice is harmless
-    expect(spies.revoke).toHaveBeenCalledTimes(2);
+    expect(spies.revoke).toHaveBeenCalledTimes(3);
   });
 
   it('the Remove button hands the card to onRemove', async () => {

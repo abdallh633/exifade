@@ -4,6 +4,7 @@
  * functions run on the main thread instead, with the same interface.
  */
 
+import { PROTOCOL_VERSION } from '../core/protocol.js';
 import { reencodeWithCanvas } from '../core/strip/canvas.js';
 
 export const FALLBACK_LOG =
@@ -128,10 +129,12 @@ export function createWorkerRpc(worker) {
 
 /**
  * @typedef {object} Engine
- * @property {(buffer: ArrayBuffer) => Promise<{result: any, report: any}>} analyze
+ * @property {(buffer: ArrayBuffer) => Promise<{result: any, report: any,
+ *   anatomy: import('../core/anatomy.js').Anatomy|null}>} analyze
  * @property {(buffer: ArrayBuffer, options?: import('../core/engine.js').CleanOptions) =>
  *   Promise<{strip: import('../core/strip/index.js').StripResult,
- *            verify: import('../core/verify.js').VerifyResult|null}>} clean
+ *            verify: import('../core/verify.js').VerifyResult|null,
+ *            anatomy: import('../core/anatomy.js').Anatomy|null}>} clean
  * @property {() => void} terminate
  * @property {() => Promise<'worker'|'fallback'>} mode  where the work runs
  */
@@ -191,7 +194,11 @@ export function createEngine({
           readyTimeoutMs,
         );
       });
-      await Promise.race([rpc.call({ op: 'ping' }), timeout]);
+      const pong = await Promise.race([rpc.call({ op: 'ping' }), timeout]);
+      // A worker from another release (e.g. a stale cache) speaks another protocol.
+      if (pong?.version !== PROTOCOL_VERSION) {
+        throw new Error(`Worker protocol ${pong?.version} is not ${PROTOCOL_VERSION}`);
+      }
       return /** @type {const} */ ('worker');
     } catch (err) {
       return useFallback(err);
@@ -235,7 +242,7 @@ export function createEngine({
         const channel = await live();
         if (!channel) return (await loadFallback()).analyzeBuffer(buffer);
         const reply = await channel.call({ op: 'analyze', buffer }, [buffer]).catch(afterCrash);
-        return { result: reply.result, report: reply.report };
+        return { result: reply.result, report: reply.report, anatomy: reply.anatomy ?? null };
       });
     },
     clean(buffer, options = {}) {
@@ -249,7 +256,7 @@ export function createEngine({
           // The worker had no canvas: re-encode here with a normal <canvas>.
           return (await loadFallback()).cleanBuffer(reply.buffer, options, getReencode());
         }
-        return { strip: reply.strip, verify: reply.verify };
+        return { strip: reply.strip, verify: reply.verify, anatomy: reply.anatomy ?? null };
       });
     },
     terminate() {

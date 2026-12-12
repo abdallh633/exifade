@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%PAGE_TITLE%</title>
+    <meta name="description" content="%PAGE_DESCRIPTION%" />
+    <!-- Head tags: seoPlugin() (seo.config.js). Top bar, footer, breadcrumbs, related
+         guides and the call to action: layoutPlugin() (layout.config.js). -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13161a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Not deferred: it sets the colour theme before the first paint. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+
+    <!--layout:header-->
+
+    <main id="content" class="page-main" tabindex="-1">
+      <div class="container guide-grid">
+        <article class="prose">
+          <!--layout:breadcrumbs-->
+          <header class="guide-header">
+            <h1>How to remove the location from your photos</h1>
+            <p class="lede">
+              Phones can save the place where each photo was taken inside the file. Here is how to
+              stop that for new photos, how to share without it, and how to remove it from photos
+              you already have.
+            </p>
+            <p class="guide-meta">
+              By Abdellah Mohamed · Updated <time datetime="2026-12-09">9 December 2026</time> · 6
+              min read
+            </p>
+          </header>
+          <p>
+            When location access is on for the camera, a phone writes GPS coordinates into every
+            photo it takes. They are stored as metadata, not in the picture, so you can't see them
+            when you look at the photo. Anyone who gets the original file can read them and find the
+            place on a map, often to within a few metres. For a photo taken at home, that is your
+            address.
+          </p>
+          <p>
+            There are three places to deal with it: the camera, the way you share, and the photos
+            you already have.
+          </p>
+
+          <h2>1. Stop the camera saving the location</h2>
+          <p class="note">
+            Menu names change between versions and phone makers. The paths below describe where the
+            setting usually is; if yours looks different, search the Settings app for "location".
+          </p>
+
+          <h3>iPhone</h3>
+          <ol>
+            <li>
+              Open <strong>Settings</strong>, then <strong>Privacy &amp; Security</strong>, then
+              <strong>Location Services</strong>.
+            </li>
+            <li>Choose <strong>Camera</strong> in the list of apps.</li>
+            <li>Choose <strong>Never</strong>. New photos are saved without GPS coordinates.</li>
+          </ol>
+          <p>
+            Photos you took earlier keep their location. Turning the setting off only affects new
+            photos.
+          </p>
+
+          <h3>Android</h3>
+          <p>Android phones come with different camera apps, so there are two ways to do this:</p>
+          <ol>
+            <li>
+              Open the <strong>Camera</strong> app, then its settings (often a gear icon). Look for
+              an option such as <strong>Location tags</strong>, <strong>Save location</strong> or
+              <strong>Geotagging</strong>, and switch it off.
+            </li>
+            <li>
+              Or remove the camera's permission: in <strong>Settings</strong>, open
+              <strong>Apps</strong>, choose your camera app, then <strong>Permissions</strong>,
+              <strong>Location</strong>, and choose <strong>Don't allow</strong>.
+            </li>
+          </ol>
+          <p>
+            If you use more than one camera app (for example a messaging app's built-in camera),
+            check each of them.
+          </p>
+
+          <h2>2. Share without the location</h2>
+          <p>
+            Many phones can leave the location out when you share a photo, even if it is stored in
+            the file.
+          </p>
+          <ul>
+            <li>
+              <strong>iPhone:</strong> in the Photos app, tap <strong>Share</strong>, then
+              <strong>Options</strong> at the top of the share sheet, and switch off
+              <strong>Location</strong> before you choose where to send it. The setting applies to
+              that share only.
+            </li>
+            <li>
+              <strong>Android:</strong> some gallery apps have a similar switch when sharing, or a
+              setting to remove the location from photos you share by link. Where it is, and whether
+              it exists, depends on the app and its version.
+            </li>
+          </ul>
+          <p>
+            These options depend on the app doing the right thing, and some ways of sending (as a
+            "file" or "document", by email, or through cloud storage) send the original file as it
+            is. If it matters, check the file you are about to send.
+          </p>
+
+          <h2>3. Remove the location from photos you already have</h2>
+          <p>With Exifade, in a browser on your phone or computer:</p>
+          <ol>
+            <li>Open <a href="/">exifade.pages.dev</a> and drop, paste or choose the photos.</li>
+            <li>
+              Each photo gets a list of what it contains. "Exact location revealed" means it has GPS
+              coordinates. "Show on map" shows where, if you want to see it (the map is loaded only
+              when you ask for it).
+            </li>
+            <li>
+              Choose <strong>Clean</strong>. The metadata blocks are removed from the file and the
+              image data is copied as it is, so the picture doesn't change.
+            </li>
+            <li>
+              Exifade reads the new file again to check that no location or other personal data is
+              left, then you can download it. For many photos, use <strong>Clean all</strong> and
+              <strong>Download all (ZIP)</strong>.
+            </li>
+          </ol>
+          <p>
+            The photos are processed by the page, on your device. They are not uploaded anywhere.
+          </p>
+          <p>
+            Your computer may have a built-in option too. On Windows, a file's
+            <strong>Properties</strong>, <strong>Details</strong> tab has a link to remove
+            properties and personal information. On a Mac, the Preview app's inspector can remove
+            location info. These tools vary in what else they remove, so check the result.
+          </p>
+
+          <h2>Where the location can still leak</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Where</th>
+                  <th scope="col">What to do</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GPS coordinates in the file</td>
+                  <td>Turn off camera location; clean old photos.</td>
+                </tr>
+                <tr>
+                  <td>Place names (city, country) in IPTC or XMP data</td>
+                  <td>Cleaning removes them with the rest of the metadata.</td>
+                </tr>
+                <tr>
+                  <td>A hidden preview image</td>
+                  <td>
+                    Removed with the EXIF block. See
+                    <a href="/guides/hidden-thumbnails-in-photos/">hidden thumbnails</a>.
+                  </td>
+                </tr>
+                <tr>
+                  <td>What the picture shows</td>
+                  <td>
+                    Street signs, house numbers, the view from a window. No tool can remove these:
+                    look before you share.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!--layout:cta-->
+        </article>
+        <div class="guide-side">
+          <!--layout:related-->
+        </div>
+      </div>
+    </main>
+
+    <!--layout:footer-->
+
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

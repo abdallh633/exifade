@@ -30,7 +30,7 @@ describe('file list', () => {
     });
     list.add(card);
     card.element.querySelector('.map-button').click();
-    card.element.querySelector('.map-notice .primary').click();
+    card.element.querySelector('.map-notice .button-primary').click();
     await flush();
 
     card.element.querySelector('.remove-button').click();
@@ -50,7 +50,10 @@ describe('file list', () => {
     }
     for (const card of list.cards.slice(0, 2)) {
       card.element.querySelector('.map-button').click();
-      card.element.querySelector('.map-notice, .map-panel')?.querySelector('.primary')?.click();
+      card.element
+        .querySelector('.map-notice, .map-panel')
+        ?.querySelector('.button-primary')
+        ?.click();
       await flush();
     }
     expect(summary.element.hidden).toBe(false);
@@ -106,10 +109,10 @@ describe('summary bar', () => {
     expect(bar.hidden).toBe(false);
     expect(bar.querySelector('.summary-text').textContent).toBe('2 photos');
     expect(live.textContent).toBe('2 photos');
-    expect(bar.querySelector('.level-chip').textContent).toBe('HIGH');
+    expect(bar.querySelector('.level-chip').textContent).toBe('High');
 
     list.add(await fixtureCard('not_image.txt'));
     expect(bar.querySelector('.summary-text').textContent).toBe('3 photos');
-    expect(bar.querySelector('.level-chip').textContent).toBe('HIGH');
+    expect(bar.querySelector('.level-chip').textContent).toBe('High');
   });
 });

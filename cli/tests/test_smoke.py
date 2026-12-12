@@ -25,7 +25,7 @@ def test_versions_are_in_step() -> None:
     match = re.search(r'^version = "([^"]+)"', pyproject, re.MULTILINE)
     assert match is not None
     web = json.loads((root / "web" / "package.json").read_text(encoding="utf-8"))
-    assert __version__ == match.group(1) == web["version"] == "1.1.0"
+    assert __version__ == match.group(1) == web["version"] == "1.2.0"
 
 
 def test_shared_rules_file_is_readable() -> None:

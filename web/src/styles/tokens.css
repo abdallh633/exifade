@@ -1,0 +1,176 @@
+/*
+ * Design tokens (docs/design/DESIGN.md). <html data-theme="light|dark"> is set before the
+ * first paint by public/theme-init.js and kept up to date by src/ui/theme.js.
+ */
+
+/* Self-hosted, Latin only, one variable file per family (fonts are 'self' in the CSP). */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Local fallbacks with Inter's metrics, so the swap barely moves the layout. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 107%;
+  ascent-override: 90.5%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Mono Fallback';
+  src: local('Consolas'), local('Menlo'), local('Courier New');
+  size-adjust: 100%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Neutrals (light) */
+  --bg: #fbfbfc;
+  --surface: #ffffff;
+  --surface-2: #f4f5f7;
+  --surface-3: #eceef1;
+  --border: #e2e5e9;
+  --border-strong: #c9ced5;
+  --fg: #15181c;
+  --fg-2: #353a41;
+  --muted: #596069;
+
+  /* The one accent: actions, links and focus only */
+  --accent: #2c55c9;
+  --accent-hover: #2448ad;
+  --accent-fg: #ffffff;
+  --accent-tint: #eef2fc;
+  --focus: #2c55c9;
+
+  /* Severity set (text ≥ 4.5:1 on its bg and on the surface; tests/design.test.js) */
+  --critical: #b3261e;
+  --critical-bg: #fcefed;
+  --high: #a64b0c;
+  --high-bg: #fcf1e6;
+  --medium: #82620a;
+  --medium-bg: #faf4e1;
+  --low: #2e6a6e;
+  --low-bg: #eaf4f4;
+  --clean: #22704a;
+  --clean-bg: #eaf5ee;
+  --none: #596069;
+  --none-bg: #eceef1;
+
+  /* Anatomy bar fills */
+  --seg-image: #c9ced5;
+  --seg-structure: #e2e5e9;
+  --seg-meta: #9aa1aa;
+
+  /* Type */
+  --font: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', 'Mono Fallback', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --leading-xs: 1rem;
+  --leading-sm: 1.25rem;
+  --leading-md: 1.5rem;
+  --leading-lg: 1.75rem;
+  --leading-xl: 2.125rem;
+  --leading-2xl: 2.875rem;
+  --measure: 68ch;
+
+  /* Space (4px scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-overlay: 0 1px 2px rgb(21 24 28 / 8%), 0 8px 24px rgb(21 24 28 / 12%);
+
+  /* Layout */
+  --content: 1120px;
+  --gutter: 24px;
+  --topbar: 56px;
+
+  /* Motion */
+  --speed: 160ms;
+  --speed-slow: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0c0e11;
+  --surface: #13161a;
+  --surface-2: #1a1e23;
+  --surface-3: #21262c;
+  --border: #272c33;
+  --border-strong: #3a4049;
+  --fg: #e9ebee;
+  --fg-2: #c8ccd2;
+  --muted: #9ba2ab;
+
+  --accent: #8aa6f6;
+  --accent-hover: #a6bcf8;
+  --accent-fg: #0c0e11;
+  --accent-tint: #18213a;
+  --focus: #8aa6f6;
+
+  --critical: #f2958c;
+  --critical-bg: #2b1614;
+  --high: #eea56b;
+  --high-bg: #2a1d10;
+  --medium: #dcc06a;
+  --medium-bg: #252010;
+  --low: #82c3c4;
+  --low-bg: #112223;
+  --clean: #79c99a;
+  --clean-bg: #10231a;
+  --none: #9ba2ab;
+  --none-bg: #21262c;
+
+  --seg-image: #4a515b;
+  --seg-structure: #2f353d;
+  --seg-meta: #6f7782;
+
+  --shadow-overlay: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --speed: 0ms;
+    --speed-slow: 0ms;
+  }
+}

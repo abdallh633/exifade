@@ -1,237 +1,330 @@
-/* ---------- Under the drop zone ---------- */
-.sample-row {
-  margin: 0.75rem 0 0;
-  text-align: center;
+/* The home page: hero with the tool, How it works, Why, Privacy, Guides, FAQ. */
+
+.hero {
+  padding: var(--space-16) 0 var(--space-12);
 }
 
-.link-button {
-  padding: 0.25rem 0.5rem;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: none;
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
+.hero:focus {
+  outline: none;
 }
 
-.link-button:disabled {
-  cursor: progress;
-  opacity: 0.7;
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    'title title title title title . tool tool tool tool tool tool'
+    'meta meta meta meta meta . tool tool tool tool tool tool';
+  grid-template-rows: auto 1fr;
+  column-gap: var(--gutter);
+  row-gap: var(--space-6);
+  align-items: start;
 }
 
-.sample-error {
-  margin-left: 0.5rem;
-  color: var(--error-fg);
+.hero-title {
+  grid-area: title;
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
 }
 
-.empty-steps {
+.hero-sub {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.hero-tool {
+  grid-area: tool;
+}
+
+.hero-meta {
+  grid-area: meta;
+}
+
+/* Reserve the drop zone's height before the script fills #app (no layout shift). */
+#app:empty {
+  min-height: 316px;
+}
+
+.trust-list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.5rem;
-  margin: 1.25rem 0 0;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--muted);
-  font-size: 0.95rem;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
-.empty-steps li {
+.trust-list li {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
+}
+
+.trust-list .icon {
+  color: var(--muted);
+}
+
+/* How it works */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gutter);
+  margin: 0 0 var(--space-10);
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-strong);
 }
 
 .step-number {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-/* ---------- Content sections ---------- */
-.content-section {
-  margin-top: 3.5rem;
-}
-
-.content-section h2 {
-  margin: 0 0 1rem;
-  font-size: 1.5rem;
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li,
-.why-card {
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.steps h3,
-.why-card h3 {
-  margin: 0.5rem 0 0.25rem;
-  font-size: 1.05rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
 }
 
 .steps p,
-.why-card p {
-  margin: 0;
+.why-grid p {
   color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 
-/* The JPEG diagram: one row of blocks, kept = grey, removed = red. */
-.jpeg-diagram {
-  margin: 1.5rem 0 0;
-}
-
-.segments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.how-anatomy {
+  display: grid;
+  gap: var(--space-4);
   margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
-.segment {
-  flex: 1 1 auto;
-  padding: 0.6rem 0.5rem;
-  border: 1px solid;
-  border-radius: 6px;
-  text-align: center;
+.how-anatomy-slot:empty {
+  min-height: 52px;
 }
 
-.segment.kept,
-.legend.kept {
-  border-color: var(--border);
-  background: var(--level-none-bg);
-  color: var(--fg);
-}
-
-.segment.removed,
-.legend.removed {
-  border-color: var(--level-critical);
-  background: var(--level-critical-bg);
-  color: var(--error-fg);
-  text-decoration: line-through;
-}
-
-.segment.image {
-  flex-grow: 6;
-}
-
-.jpeg-diagram figcaption {
-  margin-top: 0.6rem;
+.how-anatomy figcaption {
+  max-width: var(--measure);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 
-.legend {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
-  margin: 0 0.25rem -0.1rem 0.5rem;
-  border: 1px solid;
-  border-radius: 3px;
-}
-
-.legend:first-child {
-  margin-left: 0;
-}
-
+/* Why it matters: 2×2, icon + title + two lines, no cards. */
 .why-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 1rem;
-}
-
-.privacy-points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--gutter);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.privacy-points li {
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  background: var(--ok-bg);
-  color: var(--ok-fg);
+.why-grid li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  max-width: 52ch;
+}
+
+.why-grid .icon {
+  grid-row: span 2;
+  margin-top: 2px;
+  color: var(--fg-2);
+}
+
+/* Privacy */
+.privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+.privacy-grid .section-header {
+  grid-column: 1 / span 6;
+  margin-bottom: 0;
+}
+
+.verify-box {
+  grid-column: 8 / span 5;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.verify-box h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.verify-box ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* Guides list (home page and the guides index) */
+.guide-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.guide-list .icon {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  color: var(--muted);
+  transition: transform var(--speed) var(--ease);
+}
+
+.guide-list a:hover .guide-title {
+  color: var(--accent);
+}
+
+.guide-list a:hover .icon {
+  transform: translateX(2px);
+  color: var(--accent);
+}
+
+.guide-title {
   font-weight: 600;
 }
 
-#faq details {
+.guide-text {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* FAQ: a tidy accordion */
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+.faq-grid .section-header {
+  grid-column: 1 / span 4;
+}
+
+.faq-list {
+  grid-column: 5 / span 8;
   border-bottom: 1px solid var(--border);
 }
 
-#faq summary {
-  padding: 0.75rem 0;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#faq details p {
-  margin: 0 0 1rem;
-  color: var(--muted);
-}
-
-.site-footer {
-  max-width: var(--max-width);
-  margin: 2rem auto 0;
-  padding: 1.5rem 1rem 2.5rem;
+.faq-list details {
   border-top: 1px solid var(--border);
+}
+
+.faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary .icon {
   color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
+  transition: transform var(--speed) var(--ease);
 }
 
-/* ---------- Motion (only for people who haven't asked for less) ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
+.faq-list details[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.faq-list details p {
+  max-width: var(--measure);
+  padding-bottom: var(--space-4);
+  color: var(--fg-2);
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'title'
+      'tool'
+      'meta';
+    grid-template-rows: auto;
   }
 
-  .card {
-    animation: card-in 220ms ease-out both;
+  .hero-title {
+    padding-top: 0;
   }
 
-  .risk-badge,
-  .verify-badge {
-    animation: badge-pop 260ms 80ms ease-out both;
+  .privacy-grid .section-header,
+  .verify-box,
+  .faq-grid .section-header,
+  .faq-list {
+    grid-column: 1 / -1;
+  }
+
+  .verify-box {
+    margin-top: var(--space-6);
   }
 }
 
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@media (max-width: 600px) {
+  .hero {
+    padding: var(--space-8) 0 var(--space-10);
   }
-}
 
-@keyframes badge-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
+  .hero-sub {
+    font-size: var(--text-md);
+  }
+
+  #app:empty {
+    min-height: 294px;
+  }
+
+  .dropzone {
+    min-height: 200px;
+  }
+
+  .steps,
+  .why-grid,
+  .guide-list {
+    grid-template-columns: 1fr;
   }
 }

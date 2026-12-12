@@ -35,7 +35,7 @@ describe('opt-in map', () => {
     expect(notice.querySelector('p').textContent).toBe(MAP_NOTICE);
     expect(control.button.getAttribute('aria-expanded')).toBe('true');
 
-    notice.querySelector('.primary').click();
+    notice.querySelector('.button-primary').click();
     await flush();
     expect(load).toHaveBeenCalledOnce();
   });
@@ -57,7 +57,7 @@ describe('opt-in map', () => {
   it('builds the map at the photo position with OSM tiles, attribution and a div marker', async () => {
     const { L, control } = setup();
     control.button.click();
-    control.panel.querySelector('.map-notice .primary').click();
+    control.panel.querySelector('.map-notice .button-primary').click();
     await flush();
 
     expect(L.instance.setView).toHaveBeenCalledWith([48.8584, 2.2945], MAP_ZOOM);
@@ -78,7 +78,7 @@ describe('opt-in map', () => {
     const writeText = vi.fn(async () => {});
     const { control } = setup({ clipboard: { writeText } });
     control.button.click();
-    control.panel.querySelector('.map-notice .primary').click();
+    control.panel.querySelector('.map-notice .button-primary').click();
     await flush();
     expect(control.panel.querySelector('.coords-decimal').textContent).toBe('48.8584, 2.2945');
     expect(control.panel.querySelector('.coords-dms').textContent).toBe(
@@ -96,7 +96,7 @@ describe('opt-in map', () => {
   it('copy falls back to a message without a clipboard', async () => {
     const { control } = setup({ clipboard: undefined });
     control.button.click();
-    control.panel.querySelector('.map-notice .primary').click();
+    control.panel.querySelector('.map-notice .button-primary').click();
     await flush();
     [...control.panel.querySelectorAll('button')]
       .find((b) => b.textContent === 'Copy coordinates')
@@ -108,7 +108,7 @@ describe('opt-in map', () => {
   it('remembers the choice for this page session (no second notice)', async () => {
     const first = setup();
     first.control.button.click();
-    first.control.panel.querySelector('.map-notice .primary').click();
+    first.control.panel.querySelector('.map-notice .button-primary').click();
     await flush();
 
     const second = setup();
@@ -121,7 +121,7 @@ describe('opt-in map', () => {
   it('destroy() removes the map', async () => {
     const { L, control } = setup();
     control.button.click();
-    control.panel.querySelector('.map-notice .primary').click();
+    control.panel.querySelector('.map-notice .button-primary').click();
     await flush();
     control.destroy();
     expect(L.instance.remove).toHaveBeenCalledOnce();
@@ -137,7 +137,7 @@ describe('opt-in map', () => {
     });
     document.body.append(control.button, control.panel);
     control.button.click();
-    control.panel.querySelector('.map-notice .primary').click();
+    control.panel.querySelector('.map-notice .button-primary').click();
     await flush();
     expect(control.panel.textContent).toContain('The map could not be loaded.');
   });

@@ -4,7 +4,7 @@
  * file of our own: nothing about the visitor is sent.
  */
 
-import { button, el } from './dom.js';
+import { button, el, withIcon } from './dom.js';
 
 export const SAMPLE_NAME = 'sample.jpg';
 
@@ -17,7 +17,13 @@ export const SAMPLE_NAME = 'sample.jpg';
  */
 export function createSampleButton({ onFiles, baseUrl = '/', fetchImpl, doc = document }) {
   const wrap = el(doc, 'p', undefined, 'sample-row');
-  const trigger = button(doc, 'No photo handy? Try a sample', 'link-button sample-button');
+  wrap.append(el(doc, 'span', 'No photo at hand?', 'sample-lead'));
+  const trigger = button(
+    doc,
+    'Try a sample photo',
+    'button button-ghost button-sm sample-button',
+    'image',
+  );
   const error = el(doc, 'span', '', 'sample-error');
   error.setAttribute('role', 'status');
   wrap.append(trigger, error);
@@ -41,23 +47,12 @@ export function createSampleButton({ onFiles, baseUrl = '/', fetchImpl, doc = do
   return wrap;
 }
 
+export const EMPTY_TEXT = 'Processed on your device. Nothing is uploaded.';
+
 /**
- * The 3-step strip shown under the drop zone before any photo is loaded.
+ * The quiet line under the drop zone before any photo is loaded.
  * @param {Document} [doc]
  */
 export function createEmptyState(doc = document) {
-  const list = el(doc, 'ol', undefined, 'empty-steps');
-  list.setAttribute('aria-label', 'What happens next');
-  for (const [n, text] of [
-    ['1', 'Drop a photo'],
-    ['2', 'See what it reveals'],
-    ['3', 'Clean & download'],
-  ]) {
-    const item = el(doc, 'li');
-    const number = el(doc, 'span', n, 'step-number');
-    number.setAttribute('aria-hidden', 'true');
-    item.append(number, text);
-    list.append(item);
-  }
-  return list;
+  return withIcon(doc, 'p', 'lock', EMPTY_TEXT, 'empty-note');
 }

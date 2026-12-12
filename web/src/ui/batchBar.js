@@ -88,10 +88,15 @@ export function createBatchBar({
   const urls = createUrlTracker(urlApi);
   const element = el(doc, 'div', undefined, 'batch-bar');
 
-  const cleanAll = button(doc, '🧹 Clean all', 'action-button primary clean-all');
-  const zipButton = button(doc, '⬇ Download all (ZIP)', 'action-button zip-button');
+  const cleanAll = button(doc, 'Clean all', 'button button-primary button-sm clean-all', 'eraser');
+  const zipButton = button(
+    doc,
+    'Download all (ZIP)',
+    'button button-secondary button-sm zip-button',
+    'download',
+  );
   zipButton.hidden = true;
-  const cancel = button(doc, 'Cancel', 'action-button cancel-button');
+  const cancel = button(doc, 'Cancel', 'button button-ghost button-sm cancel-button');
   cancel.hidden = true;
   const progress = /** @type {HTMLProgressElement} */ (
     el(doc, 'progress', undefined, 'batch-progress')

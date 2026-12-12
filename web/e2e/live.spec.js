@@ -10,7 +10,7 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
 const ATTEMPTS = 12;
 const WAIT_MS = 15_000;
 
-test('live site: CSP, sample → CRITICAL → clean → verified, nothing sent', async ({
+test('live site: CSP, sample → Critical → clean → verified, nothing sent', async ({
   page,
   guard,
 }) => {
@@ -33,9 +33,9 @@ test('live site: CSP, sample → CRITICAL → clean → verified, nothing sent',
     /default-src 'none'; script-src 'self'.*connect-src 'self'/,
   );
 
-  await page.getByRole('button', { name: 'No photo handy? Try a sample' }).click();
+  await page.getByRole('button', { name: 'Try a sample photo' }).click();
   const card = page.locator('.card').first();
-  await expect(card.locator('.risk-badge .risk-level')).toHaveText('CRITICAL');
+  await expect(card.locator('.risk-badge .risk-level')).toHaveText('Critical');
   await card.locator('.clean-button').click();
   await expect(card.locator('.verify-text')).toHaveText(/Verified clean/);
   guard.expectNoUploads();
@@ -59,4 +59,16 @@ test('live site: security headers on pages, immutable cache on assets', async ({
   const assetHeaders = assetResponse.headers();
   expect(assetHeaders['cache-control']).toBe(ASSET_HEADERS['Cache-Control']);
   expect(assetHeaders['x-content-type-options']).toBe('nosniff');
+});
+
+test('live site: guides answer 200, an unknown path answers 404 with the 404 page', async ({
+  request,
+}) => {
+  for (const path of ['guides/', 'guides/what-is-exif-data/']) {
+    const response = await request.get(`./${path}?v=${Date.now()}`);
+    expect(response.status(), path).toBe(200);
+  }
+  const missing = await request.get(`./no-such-page-${Date.now()}`);
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).toContain("This page doesn't exist");
 });

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web/public/favicon.svg" alt="Exifade logo: a shield with a photo inside" width="88" height="88">
+  <img src="web/public/favicon.svg" alt="Exifade logo: a photo frame whose right edge fades away" width="88" height="88">
 </p>
 
 <h1 align="center">Exifade</h1>
@@ -10,7 +10,7 @@
   <a href="https://github.com/abdallh633/exifade/actions/workflows/ci.yml"><img src="https://github.com/abdallh633/exifade/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://exifade.pages.dev/"><img src="https://img.shields.io/badge/live-exifade.pages.dev-0969da" alt="Live site: exifade.pages.dev"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Lighthouse-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-brightgreen" alt="Lighthouse scores: 100 for performance, accessibility, best practices and SEO">
+  <img src="https://img.shields.io/badge/Lighthouse-99%2B%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-brightgreen" alt="Lighthouse scores: 99 or more for performance, 100 for accessibility, best practices and SEO">
   <img src="https://img.shields.io/badge/tracking-none-brightgreen" alt="No tracking">
 </p>
 
@@ -18,11 +18,11 @@
 
 ### **[exifade.pages.dev](https://exifade.pages.dev/)**
 
-No photo handy? Click **"Try a sample"** on the page.
+No photo at hand? Click **"Try a sample photo"** on the page.
 
 > Exifade was called **MetaScrub** until v1.1.0. Old links to the site and the repo still lead here.
 
-![Exifade showing a photo with a CRITICAL risk score of 100: exact location, camera serial number, owner name and more](docs/screenshots/result-critical.png)
+![Exifade showing a photo with a Critical risk score of 100: its file anatomy, the hidden thumbnail, and findings for the exact location, the camera serial number and a name](docs/screenshots/result-critical.png)
 
 ## Why it matters
 
@@ -40,9 +40,11 @@ Most photos carry more than the picture:
 **Website**
 - Drop, paste or choose photos: JPEG, PNG, WebP (also reads HEIC, AVIF, GIF, TIFF)
 - Privacy risk score (0–100) with plain-language findings and advice
+- **File anatomy:** a bar that shows the file's blocks to scale (image data, EXIF, thumbnail, XMP…), coloured by risk, and before/after once cleaned
 - Every field in a searchable table, the hidden thumbnail, and an opt-in map of the GPS position
 - **Lossless** cleaning, verified after every clean; batch "Clean all" and ZIP download
 - Keeps rotation and colour profile (optional), dark mode, keyboard and screen-reader friendly
+- [Guides](https://exifade.pages.dev/guides/) in plain English: removing location, what EXIF is, hidden thumbnails, a checklist before sharing
 
 **Command line**
 - `exifade scan` / `exifade clean` for whole folders, with JSON output and CI-friendly exit codes

@@ -6,9 +6,13 @@
 
 html {
   font-family: var(--font);
-  line-height: 1.5;
+  font-size: 100%;
+  line-height: var(--leading-md);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: calc(var(--topbar) + var(--space-4));
 }
 
 body {
@@ -19,29 +23,74 @@ body {
 
 h1,
 h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  letter-spacing: -0.02em;
+}
+
 h3 {
-  line-height: 1.25;
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  letter-spacing: -0.005em;
+}
+
+p {
+  margin: 0;
 }
 
 a {
   color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-hover);
 }
 
 img {
   max-width: 100%;
 }
 
+code,
+kbd,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+}
+
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
 
-/* One visible focus style for everything you can tab to. */
+.icon {
+  flex: none;
+  vertical-align: -0.2em;
+}
+
+/* One visible focus style for everything you can tab to: 2px accent ring, 2px offset. */
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 [hidden] {
@@ -62,7 +111,8 @@ input {
 
 .hint {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {

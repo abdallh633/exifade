@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%PAGE_TITLE%</title>
+    <meta name="description" content="%PAGE_DESCRIPTION%" />
+    <!-- Head tags: seoPlugin() (seo.config.js). Top bar, footer, breadcrumbs, related
+         guides and the call to action: layoutPlugin() (layout.config.js). -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13161a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Not deferred: it sets the colour theme before the first paint. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+
+    <!--layout:header-->
+
+    <main id="content" class="page-main" tabindex="-1">
+      <div class="container">
+        <div class="not-found">
+          <p class="code">404</p>
+          <h1>This page doesn't exist</h1>
+          <p>
+            The address may be mistyped, or the page may have moved. The tool and the guides are
+            still here.
+          </p>
+          <div class="actions">
+            <a class="button button-primary" href="/">{{icon:image-up}}Check a photo</a>
+            <a class="button button-secondary" href="/guides/">{{icon:book-open}}Read the guides</a>
+          </div>
+        </div>
+        <!--layout:guide-list-->
+      </div>
+    </main>
+
+    <!--layout:footer-->
+
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

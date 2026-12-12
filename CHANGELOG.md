@@ -5,6 +5,29 @@ MetaScrub until v1.1.0.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — 2026-12-09
+
+### Changed
+- **Complete visual redesign.** A design spec (`docs/design/DESIGN.md`) with a type scale,
+  colour tokens checked for contrast in light and dark, and one icon set. The hero puts the
+  headline beside the drop zone; result cards show the photo and its file anatomy beside the
+  risk summary and the findings; the cleaning result leads with "Verified clean".
+- No emoji in the interface: Lucide line icons throughout. Inter and JetBrains Mono,
+  self-hosted (no font CDN). New logo and favicon (a photo frame whose edge fades away), new
+  Apple touch icon and a new social preview image.
+- The site has a real top bar and footer on every page, and unknown paths get a 404 page.
+
+### Added
+- **File anatomy view:** a bar that draws the file's blocks to scale (image data, EXIF,
+  thumbnail, XMP, IPTC, ICC, text, trailer), coloured by the risk they carry, with a keyboard
+  tooltip and a table for screen readers. On each result, before/after on the cleaning
+  result, and as an example in "How it works".
+- **Guides:** four pages (removing location from photos, what EXIF data is, hidden
+  thumbnails and data after the image, a checklist before sharing) and a guide index, with
+  their own titles, descriptions, `Article` structured data and breadcrumbs, in the sitemap.
+- Worker protocol version 2 (adds the anatomy to replies); an old cached worker falls back
+  to the page.
+
 ## [1.1.0] — 2026-12-09
 
 ### Changed
@@ -88,5 +111,6 @@ First public release. Live at <https://abdallh633.github.io/metascrub/>.
   every test fails on any CSP violation, console error or request to another website.
 - A live smoke test after every deploy to GitHub Pages.
 
+[1.2.0]: https://github.com/abdallh633/exifade/releases/tag/v1.2.0
 [1.1.0]: https://github.com/abdallh633/exifade/releases/tag/v1.1.0
 [1.0.0]: https://github.com/abdallh633/metascrub/releases/tag/v1.0.0

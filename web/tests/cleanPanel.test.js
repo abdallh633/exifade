@@ -94,7 +94,8 @@ describe('Clean on the card', () => {
     expect(card.state).toBe('cleaning');
     expect(button.disabled).toBe(true);
     expect(button.textContent).toBe('Cleaning…');
-    expect($(button, '.spinner')).not.toBeNull();
+    expect($(button, '.icon-loader-circle')).not.toBeNull();
+    expect(button.classList).toContain('is-loading');
     expect(card.element.getAttribute('aria-busy')).toBe('true');
 
     gate.resolve();
@@ -111,21 +112,31 @@ describe('Clean on the card', () => {
     const panel = $(el, '.card-panels').firstElementChild;
     expect(panel.classList).toContain('clean-result');
     expect($(panel, '.verify-badge.verified').textContent).toBe(VERIFIED_TEXT);
-    expect(texts(panel, '.removed-list li')).toEqual([
-      'EXIF metadata (camera, GPS, dates…) · 2.7 KB',
+    expect(texts(panel, '.removed-list .item-text')).toEqual([
+      'EXIF metadata (camera, GPS, dates…)',
     ]);
+    expect(texts(panel, '.removed-list .item-size')).toEqual(['2.7 KB']);
     expect($(panel, '.size-change').textContent).toBe('10.6 KB → 7.9 KB (−2.7 KB, −25%)');
     expect($(panel, '.method').textContent).toBe(LOSSLESS_TEXT);
-    expect(texts(panel, '.before-after .level-chip')).toEqual(['CRITICAL', 'LOW']);
-    expect($(panel, '.before-after').textContent).toBe('Risk: CRITICAL 100 → LOW 0');
+    // Verified with score 0 reads "Clean" (the engine's level is still low).
+    expect(texts(panel, '.before-after .level-chip')).toEqual(['Critical', 'Clean']);
+    expect($(panel, '.before-after').textContent).toBe('Critical 100 → Clean 0');
+    // Before/after anatomy: EXIF and its thumbnail are marked removed, image data is not.
+    const [beforeBar, afterBar] = panel.querySelectorAll('.anatomy-compare .anatomy');
+    const removed = [...beforeBar.querySelectorAll('.anatomy-seg.is-removed')].map(
+      (s) => s.dataset.block,
+    );
+    expect(removed).toEqual(['exif', 'thumbnail']);
+    expect(afterBar.querySelector('[data-block="exif"]')).toBeNull();
+    expect(afterBar.querySelector('.anatomy-total').textContent).toBe('7.9 KB');
     expect($(panel, '.download-button')).not.toBeNull();
     expect($(panel, '.download-name').textContent).toBe('gps_full_clean.jpg');
     expect(texts(panel, '.kept-list li')).toEqual([
-      'ⓘ Basic JFIF header (version and pixel density, no personal data)',
+      'Basic JFIF header (version and pixel density, no personal data)',
     ]);
     // Focus moved to the result heading.
     expect(document.activeElement).toBe($(panel, '.clean-heading'));
-    expect(button.textContent).toBe('✓ Cleaned');
+    expect(button.textContent).toBe('Cleaned');
 
     expect(card.cleaned).toMatchObject({ fileName: 'gps_full_clean.jpg', verified: true });
     expect(card.cleaned.blob.type).toBe('image/jpeg');
@@ -135,9 +146,11 @@ describe('Clean on the card', () => {
   it('jpeg_trailer.jpg lists the trailer in plain words', async () => {
     const card = await fixtureCard('jpeg_trailer.jpg', { engine: fakeEngine() });
     await card.clean();
-    expect(texts(card.element, '.removed-list li')).toContain(
-      'Hidden data after the end of the image · 19 B',
-    );
+    const removed = [...card.element.querySelectorAll('.removed-list li')].map((li) => [
+      li.querySelector('.item-text').textContent,
+      li.querySelector('.item-size').textContent,
+    ]);
+    expect(removed).toContainEqual(['Hidden data after the end of the image', '19 B']);
   });
 
   it('orientation_6.jpg passes the orientation and lists it as kept on purpose', async () => {
@@ -146,17 +159,17 @@ describe('Clean on the card', () => {
     await card.clean();
     expect(engine.clean.mock.calls[0][1].orientation).toBe(6);
     expect(texts(card.element, '.kept-list li')).toContain(
-      'ⓘ Keeps the photo upright (rotation value only)',
+      'Keeps the photo upright (rotation value only)',
     );
   });
 
-  it('the "not verified" path shows ⚠️ and what is left', async () => {
+  it('the "not verified" path shows a warning and what is left', async () => {
     const engine = fakeEngine((real) => ({
       ...real,
       verify: {
         ...real.verify,
         clean: false,
-        remainingFindings: [{ icon: '📍', title: 'Exact location' }],
+        remainingFindings: [{ title: 'Exact location' }],
         unexpectedContainers: ['WEBP:XMP '],
       },
     }));
@@ -164,8 +177,9 @@ describe('Clean on the card', () => {
     await card.clean();
     const badge = $(card.element, '.verify-badge.not-verified');
     expect($(badge, '.verify-text').textContent).toBe(NOT_VERIFIED_TEXT);
+    expect($(badge, '.icon-triangle-exclamation')).not.toBeNull();
     expect(texts(badge, 'li')).toEqual([
-      '📍 Exact location',
+      'Exact location',
       'Metadata block still present: WEBP:XMP',
     ]);
     expect(card.cleaned.verified).toBe(false);

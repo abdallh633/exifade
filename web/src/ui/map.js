@@ -8,7 +8,8 @@
  */
 
 import { formatNumber, toDms } from '../core/format.js';
-import { button, el, setIconText } from './dom.js';
+import { button, el, setButtonContent } from './dom.js';
+import { icon } from './icons.js';
 
 export const MAP_NOTICE =
   'The map is loaded from OpenStreetMap. Your photo is never sent, but the map server will see which area is being viewed.';
@@ -31,10 +32,14 @@ export async function loadLeaflet() {
   return mod.default ?? mod;
 }
 
-/** A plain SVG pin: Leaflet's default PNG marker breaks with bundlers and costs requests. */
+/**
+ * A plain SVG pin in the accent colour (currentColor, set by .map-pin in CSS): Leaflet's
+ * default PNG marker breaks with bundlers and costs requests. A fixed string of our own,
+ * which Leaflet puts in the page; no file data goes into it.
+ */
 const PIN_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 30 42" aria-hidden="true">' +
-  '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 41 15 41s14-15.7 14-26.1C29 7.2 22.7 1 15 1z" fill="#cf222e" stroke="#fff" stroke-width="2"/>' +
+  '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 41 15 41s14-15.7 14-26.1C29 7.2 22.7 1 15 1z" fill="currentColor" stroke="#fff" stroke-width="2"/>' +
   '<circle cx="15" cy="15" r="5.5" fill="#fff"/></svg>';
 
 /**
@@ -62,7 +67,7 @@ export function createMapControl({
   load = loadLeaflet,
   clipboard = globalThis.navigator?.clipboard,
 }) {
-  const trigger = button(doc, '🗺 Show on map', 'action-button map-button');
+  const trigger = button(doc, 'Show on map', 'button button-secondary map-button', 'map');
   trigger.setAttribute('aria-expanded', 'false');
   const panel = el(doc, 'div', undefined, 'map-panel');
   panel.hidden = true;
@@ -77,7 +82,7 @@ export function createMapControl({
   const setOpen = (/** @type {boolean} */ open) => {
     panel.hidden = !open;
     trigger.setAttribute('aria-expanded', String(open));
-    setIconText(trigger, open ? '🗺 Hide map' : '🗺 Show on map');
+    setButtonContent(trigger, open ? 'Hide map' : 'Show on map', 'map');
     if (open) map?.invalidateSize?.();
   };
 
@@ -86,11 +91,13 @@ export function createMapControl({
     notice = el(doc, 'div', undefined, 'map-notice');
     notice.setAttribute('role', 'group');
     notice.setAttribute('aria-label', 'Load the map?');
-    const loadButton = button(doc, 'Load map', 'action-button primary');
-    const cancel = button(doc, 'Cancel', 'action-button');
+    const loadButton = button(doc, 'Load map', 'button button-primary button-sm');
+    const cancel = button(doc, 'Cancel', 'button button-ghost button-sm');
     const buttons = el(doc, 'div', undefined, 'notice-actions');
     buttons.append(loadButton, cancel);
-    notice.append(el(doc, 'p', MAP_NOTICE), buttons);
+    const text = el(doc, 'div', undefined, 'notice-text');
+    text.append(icon(doc, 'info'), el(doc, 'p', MAP_NOTICE));
+    notice.append(text, buttons);
     loadButton.addEventListener('click', () => {
       consentGiven = true;
       notice?.remove();
@@ -161,7 +168,7 @@ export function createMapControl({
     const block = el(doc, 'div', undefined, 'map-coords');
     const text = el(doc, 'p');
     text.append(el(doc, 'span', decimal, 'coords-decimal'), el(doc, 'span', dms, 'coords-dms'));
-    const copy = button(doc, 'Copy coordinates', 'action-button');
+    const copy = button(doc, 'Copy coordinates', 'button button-secondary button-sm', 'copy');
     const copyStatus = el(doc, 'span', '', 'hint');
     copyStatus.setAttribute('aria-live', 'polite');
     copy.addEventListener('click', async () => {

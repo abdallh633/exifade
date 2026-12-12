@@ -1,98 +1,21 @@
-/* Slim, sticky top bar. */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 1000; /* above Leaflet's panes and controls */
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
+/* Page frame: skip link, top bar, the 12-column container, sections and the footer. */
 
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  max-width: var(--max-width);
+.container {
+  width: 100%;
+  max-width: calc(var(--content) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 0.45rem 1rem;
+  padding: 0 var(--gutter);
 }
 
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--fg);
-  font-size: 1.1rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.topbar-nav {
-  display: flex;
-  gap: 1rem;
-  margin-left: auto;
-  font-size: 0.9rem;
-}
-
-.topbar-nav a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.topbar-nav a:hover {
-  color: var(--fg);
-  text-decoration: underline;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.topbar-link {
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.topbar-link:hover {
-  border-color: var(--accent);
-}
-
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 1.05rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.icon-button:hover {
-  border-color: var(--accent);
-}
-
-/* Keyboard users can jump past the top bar straight to the drop zone. */
 .skip-link {
   position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 1100;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-small);
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-weight: 600;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   transform: translateY(-200%);
 }
 
@@ -100,138 +23,246 @@
   transform: none;
 }
 
-/* In-page links and the first result land below the sticky bar, not under it. */
-:target,
-.card,
-#tool {
-  scroll-margin-top: 4.5rem;
+/* Top bar: 56px, 1px bottom border, no shadow. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--topbar);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--border);
 }
 
-#tool:focus {
-  outline: none;
-}
-
-main {
-  max-width: var(--max-width);
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 100%;
+  max-width: calc(var(--content) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 0 1rem 3rem;
+  padding: 0 var(--gutter);
 }
 
-.hero {
-  padding: 2rem 0 0.5rem;
-  text-align: center;
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg);
+  font-weight: 650;
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
 }
 
-.hero > #app {
-  text-align: start;
+.wordmark:hover {
+  color: var(--fg);
 }
 
-/*
- * The drop zone is built by main.js, which runs after the static sections below have
- * been painted. Reserve about its height so they don't jump down (layout shift).
- */
-#app:empty {
-  min-height: 281px;
+.wordmark .logo-mark {
+  color: var(--accent);
 }
 
-@media (max-width: 600px) {
-  #app:empty {
-    min-height: 340px;
-  }
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
 }
 
-.hero h1 {
-  margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  letter-spacing: -0.01em;
+.topbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--speed) var(--ease);
 }
 
-.hero-promise {
-  margin: 0.5rem 0 0;
+.topbar-nav a:hover,
+.topbar-nav a[aria-current='page'] {
+  color: var(--fg);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color var(--speed) var(--ease),
+    background var(--speed) var(--ease);
+}
+
+.icon-button:hover {
+  color: var(--fg);
+  background: var(--surface-2);
+}
+
+/* The theme toggle shows the icon of the current mode (set before paint). */
+.theme-icon {
+  display: none;
+  line-height: 0;
+}
+
+:root:not([data-theme-mode]) .theme-icon-auto,
+:root[data-theme-mode='auto'] .theme-icon-auto,
+:root[data-theme-mode='light'] .theme-icon-light,
+:root[data-theme-mode='dark'] .theme-icon-dark {
+  display: block;
+}
+
+/* Sections */
+.section {
+  padding: var(--space-16) 0;
+  border-top: 1px solid var(--border);
+}
+
+.section-header {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  margin-bottom: var(--space-8);
+}
+
+.section-header p {
   color: var(--muted);
 }
 
-.results {
-  display: grid;
-  /* minmax(0, …): a wide table must scroll inside its box, not stretch the card. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  margin-top: 1.25rem;
+/* Footer: two rows, small text, the version in monospace. */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--muted);
 }
 
-/* Phones: badge under the title, full-width buttons. */
+.footer-inner {
+  max-width: calc(var(--content) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-10) var(--gutter) var(--space-6);
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  gap: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+
+.footer-brand {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  max-width: 32ch;
+}
+
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.footer-nav h2 {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: 0;
+}
+
+.footer-nav ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.site-footer .wordmark {
+  color: var(--fg);
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.footer-bottom .mono {
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 860px) {
+  .topbar-nav a:not(.nav-external) {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 600px) {
-  .topbar-nav {
+  :root {
+    --gutter: 16px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    line-height: 2.375rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .topbar-inner {
+    gap: var(--space-2);
+  }
+
+  /* On phones the nav keeps Guides and FAQ; the rest are in the footer. */
+  .topbar-nav a[href='/#how'],
+  .topbar-nav .nav-external {
     display: none;
   }
 
-  .topbar-actions {
-    margin-left: auto;
+  .section {
+    padding: var(--space-12) 0;
   }
 
-  .hero {
-    padding-top: 0.5rem;
+  .footer-nav {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .card-header {
-    grid-template-columns: 56px minmax(0, 1fr);
-  }
-
-  .card-header .risk-badge {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: center;
-    gap: 0.6rem;
-  }
-
-  .card-preview {
-    width: 56px;
-    height: 56px;
-  }
-
-  .card-actions {
+  .footer-bottom {
     flex-direction: column;
-    align-items: stretch;
-  }
-
-  .card-actions .action-button,
-  .summary-bar .action-button,
-  .notice-actions .action-button,
-  .map-coords .action-button {
-    width: 100%;
-  }
-
-  .actions-spacer {
-    display: none;
-  }
-
-  .finding-toggle {
-    grid-template-columns: auto 1.4rem minmax(0, 1fr) auto;
-  }
-
-  .finding-arrow {
-    grid-row: 1;
-    grid-column: 4;
-  }
-
-  .finding-evidence {
-    grid-row: 2;
-    grid-column: 3 / -1;
-    text-align: left;
-  }
-
-  .finding-details,
-  .thumbnail-preview {
-    margin-left: 0.5rem;
-  }
-
-  .summary-bar {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-
-  .map-box {
-    height: 260px;
   }
 }

@@ -57,7 +57,7 @@ describe('metadata table', () => {
   it('is collapsed by default behind "All N fields"', async () => {
     const t = await table('gps_full.jpg');
     expect(t.count).toBe(t.result.fields.length);
-    expect(t.button.textContent).toBe(`▾ All ${t.count} fields`);
+    expect(t.button.textContent).toBe(`All ${t.count} fields`);
     expect(t.button.getAttribute('aria-expanded')).toBe('false');
     expect(t.panel.hidden).toBe(true);
     t.button.click();
@@ -68,15 +68,9 @@ describe('metadata table', () => {
   it('shows category groups in engine order, technical last and collapsed', async () => {
     const t = await table('gps_full.jpg');
     const headings = [...t.panel.querySelectorAll('section.field-group h3')].map(
-      (h) => h.textContent,
+      (h) => h.querySelector('span').textContent,
     );
-    expect(headings).toEqual([
-      '📍 Location',
-      '📷 Device',
-      '🕒 Time',
-      '👤 People',
-      '🛠 Software & editing',
-    ]);
+    expect(headings).toEqual(['Location', 'Device', 'Time', 'People', 'Software & editing']);
     const groups = [...t.panel.querySelectorAll('.field-group')];
     const technical = groups.at(-1);
     expect(technical.tagName).toBe('DETAILS');

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as engineCore from '../src/core/engine.js';
-import { handleRequest } from '../src/core/engine.js';
+import { PROTOCOL_VERSION, handleRequest } from '../src/core/engine.js';
 import { FALLBACK_LOG, createEngine, createWorkerRpc } from '../src/ui/workerClient.js';
 import { loadFixture } from './fixtures.js';
 
@@ -251,7 +251,39 @@ describe('handleRequest', () => {
       id: 1,
       ok: true,
       canReencode: false,
+      version: PROTOCOL_VERSION,
     });
+  });
+
+  it('analyze and clean replies carry the file anatomy (protocol 2)', async () => {
+    const analyzed = (
+      await handleRequest({ id: 5, op: 'analyze', buffer: bufferOf('gps_full.jpg') })
+    ).reply;
+    expect(analyzed.anatomy.format).toBe('jpeg');
+    expect(analyzed.anatomy.segments.map((s) => s.block)).toContain('exif');
+    const cleaned = (await handleRequest({ id: 6, op: 'clean', buffer: bufferOf('gps_full.jpg') }))
+      .reply;
+    expect(cleaned.anatomy.total).toBe(cleaned.strip.cleanedSize);
+    expect(cleaned.anatomy.segments.map((s) => s.block)).not.toContain('exif');
+  });
+
+  it('a worker that speaks another protocol version is not used', async () => {
+    const worker = {
+      onmessage: null,
+      onerror: null,
+      terminate: vi.fn(),
+      postMessage(message) {
+        queueMicrotask(() =>
+          worker.onmessage?.({ data: { id: message.id, ok: true, version: 1 } }),
+        );
+      },
+    };
+    const logger = { warn: vi.fn() };
+    const engine = createEngine({ workerFactory: () => worker, logger });
+    expect(await engine.mode()).toBe('fallback');
+    expect(worker.terminate).toHaveBeenCalled();
+    const { anatomy } = await engine.analyze(bufferOf('gps_full.jpg'));
+    expect(anatomy.format).toBe('jpeg');
   });
 
   it('unknown operations and bad messages give ok false, never throw', async () => {

@@ -19,6 +19,8 @@ This page explains how the parts fit together and why they are built this way.
 | `risk.js` | `assessRisk(result, rules)` → `RiskReport` (score, level, findings, groups) |
 | `strip/` | `jpeg.js`, `png.js`, `webp.js` lossless strippers, `orientation.js` (minimal EXIF), `index.js` (`stripMetadata`, never throws), `canvas.js` (re-encode fallback) |
 | `verify.js` | `verifyClean`: re-reads the output with the same reader and rules |
+| `anatomy.js` | `buildAnatomy`: the file's blocks in order, from the walkers (image data, EXIF, thumbnail, XMP, IPTC, ICC, text, trailer…), with `blockSeverities` and `segmentWidths` for the anatomy bar |
+| `protocol.js` | `PROTOCOL_VERSION`, shared by the worker and the page without pulling the engine into the main bundle |
 | `engine.js`, `worker.js` | The Web Worker's request handler and entry point |
 | `batch.js`, `zip.js`, `filename.js`, `crc32.js` | Clean-all limits, ZIP (JSZip, STORE, unique names), safe file names, CRC-32 |
 
@@ -27,8 +29,23 @@ This page explains how the parts fit together and why they are built this way.
 `main.js` mounts into the static page in `index.html`. The UI modules are `dropzone`,
 `sample` (sample button, empty state), `fileCard` (one card per photo), `findingsList`,
 `metadataTable`, `thumbnailPreview`, `map` (Leaflet, opt-in), `cleanPanel`, `options`,
-`summaryBar`, `batchBar`, `fileList`, `theme`, `workerClient` and `dom` (safe element
-helpers: text only goes in through `textContent`).
+`summaryBar`, `batchBar`, `fileList`, `theme`, `workerClient`, `anatomyBar` (the file
+anatomy bar, its tooltip, legend and screen-reader table, and the before/after comparison),
+`icons` (Lucide icons drawn with `createElementNS`), `exampleAnatomy` (generated data for
+the "How it works" example) and `dom` (safe element helpers: text only goes in through
+`textContent`).
+
+### Pages and layout
+
+The site is a Vite multi-page build: the tool (`index.html`), the guide index and four
+guides (`guides/**/index.html`) and `404.html`; the list is `HTML_ENTRIES` in
+`site.config.js`. The guides load `src/page.js` (styles, theme toggle, example bars) instead
+of the tool. `layout.config.js` fills shared placeholders at build time (`<!--layout:header-->`,
+`footer`, `breadcrumbs`, `related`, `cta`, `guide-list`, `{{icon:name}}`, `{{logo}}`,
+`{{version}}`) and fails the build if one is left. `seo.config.js` writes the title,
+description, canonical, Open Graph tags and JSON-LD per page (`WebApplication`,
+`CollectionPage`, `Article` with `BreadcrumbList`; the 404 page only gets `noindex`).
+Fonts (Inter, JetBrains Mono) are self-hosted from `@fontsource-variable`, Latin only.
 
 ### CLI: `cli/exifade_cli/`
 
@@ -62,13 +79,16 @@ carries an `id`, and replies are matched by `id`.
 
 | Request | Reply |
 |---------|-------|
-| `{ id, op: 'ping' }` | `{ id, ok, canReencode }` (startup check, with a timeout) |
-| `{ id, op: 'analyze', buffer }` | `{ id, ok, result, report }` |
-| `{ id, op: 'clean', buffer, options }` | `{ id, ok, strip, verify }` plus, if the worker has no `OffscreenCanvas` and the file needs redrawing, `needsReencode` and the original `buffer` |
+| `{ id, op: 'ping' }` | `{ id, ok, canReencode, version }` (startup check, with a timeout) |
+| `{ id, op: 'analyze', buffer }` | `{ id, ok, result, report, anatomy }` |
+| `{ id, op: 'clean', buffer, options }` | `{ id, ok, strip, verify, anatomy }` plus, if the worker has no `OffscreenCanvas` and the file needs redrawing, `needsReencode` and the original `buffer` |
 | anything else / an exception | `{ id, ok: false, error }` |
 
 - Buffers are **transferred** (not copied) in both directions.
 - Calls run one at a time.
+- The protocol has a version (`core/protocol.js`, now 2). If the worker answers the ping
+  with another version (an old cached worker), the client uses the page fallback.
+- `anatomy` is `null` when the file can't be walked; the UI then leaves the bar out.
 - If the worker can't start or crashes, the client falls back to running the engine on the
   page.
 - If the worker can't draw, the page redraws with a normal `<canvas>` and then verifies.

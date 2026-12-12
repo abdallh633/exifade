@@ -1,6 +1,7 @@
 // Shared helpers for the jsdom UI tests.
 import { vi } from 'vitest';
 import rules from '../../shared/rules.json';
+import { buildAnatomy } from '../src/core/anatomy.js';
 import { readMetadata } from '../src/core/reader.js';
 import { assessRisk } from '../src/core/risk.js';
 import { createFileCard } from '../src/ui/fileCard.js';
@@ -13,7 +14,8 @@ export async function analyse(name) {
   const bytes = loadFixture(name);
   const result = await readMetadata(bytes);
   const report = assessRisk(result, rules);
-  return { bytes, result, report };
+  const anatomy = buildAnatomy(bytes, { type: result.type, thumbnailBytes: result.thumbnailBytes });
+  return { bytes, result, report, anatomy };
 }
 
 /**
@@ -53,11 +55,12 @@ export function fakeLeaflet() {
  * @param {object} [extra]  more createFileCard options
  */
 export async function fixtureCard(name, extra = {}) {
-  const { bytes, result, report } = await analyse(name);
+  const { bytes, result, report, anatomy } = await analyse(name);
   const card = createFileCard({
     name,
     size: bytes.length,
     result,
+    anatomy,
     report,
     categories: rules.categories,
     file: new Blob([bytes]),

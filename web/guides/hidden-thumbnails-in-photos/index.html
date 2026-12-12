@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%PAGE_TITLE%</title>
+    <meta name="description" content="%PAGE_DESCRIPTION%" />
+    <!-- Head tags: seoPlugin() (seo.config.js). Top bar, footer, breadcrumbs, related
+         guides and the call to action: layoutPlugin() (layout.config.js). -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13161a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Not deferred: it sets the colour theme before the first paint. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+
+    <!--layout:header-->
+
+    <main id="content" class="page-main" tabindex="-1">
+      <div class="container guide-grid">
+        <article class="prose">
+          <!--layout:breadcrumbs-->
+          <header class="guide-header">
+            <h1>Hidden thumbnails and data after the image</h1>
+            <p class="lede">
+              A photo file can hold more than one picture. A small preview copy is often stored
+              inside the metadata, and extra data can follow the end of the image. Both are
+              invisible in a normal viewer.
+            </p>
+            <p class="guide-meta">
+              By Abdellah Mohamed · Updated <time datetime="2026-12-09">9 December 2026</time> · 6
+              min read
+            </p>
+          </header>
+          <h2>The embedded thumbnail</h2>
+          <p>
+            Cameras and phones usually store a small preview copy of each photo inside the EXIF
+            metadata, often around 160 × 120 pixels. File browsers and cameras use it to show a grid
+            of photos quickly without decoding every full-size image.
+          </p>
+          <p>
+            The risk is that the thumbnail is a separate image. When a photo is edited, some
+            programs update the main picture but leave the old thumbnail as it was. Then the file
+            shows the edited photo, while the thumbnail still shows the original: the part that was
+            cropped out, the face that was blurred, the document that was covered.
+          </p>
+          <p>
+            Most modern editors handle this correctly, but you can't tell from looking at the photo.
+            The thumbnail is only visible to tools that read the metadata.
+          </p>
+
+          <h2>Data after the end of the image</h2>
+          <p>
+            A JPEG file ends with a two-byte marker that says "end of image". Image viewers stop
+            reading there. Anything stored after that marker, called a trailer, is ignored by the
+            viewer but still part of the file, and anyone who has the file can read it.
+          </p>
+          <p>Trailers have ordinary and less ordinary causes:</p>
+          <ul>
+            <li>
+              Some phones' "motion photo" formats store a short video clip after the image, in the
+              same file.
+            </li>
+            <li>
+              Some cameras store extra images, such as a larger preview or a depth map, after the
+              main one.
+            </li>
+            <li>Some programs leave leftover data behind when they save a file.</li>
+            <li>Data can be appended on purpose, to hide it or to track a file.</li>
+          </ul>
+          <p>
+            PNG files can carry trailing data in the same way, after their last chunk. A short video
+            from the moment before a photo was taken, for example, can show much more than the photo
+            itself.
+          </p>
+
+          <h2>Seeing it: the file's anatomy</h2>
+          <p>
+            Exifade draws each file as a bar of its parts, to scale. Here is a test photo before and
+            after cleaning. The thumbnail is the large block inside the EXIF data near the start;
+            the image data is the long neutral block.
+          </p>
+          <figure class="diagram">
+            <div class="diagram-slot" data-example-anatomy></div>
+            <figcaption>
+              <code>gps_full.jpg</code>, a test photo with fake data. Hover or focus a segment to
+              see its name and size. After cleaning, the EXIF block and its thumbnail are gone; the
+              image data is unchanged.
+            </figcaption>
+          </figure>
+          <p>
+            In this file the thumbnail is about a fifth of the whole file. In large photos it is a
+            much smaller share, which is one reason it is easy to overlook.
+          </p>
+
+          <h2>How Exifade handles them</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Part</th>
+                  <th scope="col">What Exifade does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>EXIF thumbnail</td>
+                  <td>
+                    Shows it ("Hidden preview image", with a View button), and removes it together
+                    with the EXIF block.
+                  </td>
+                </tr>
+                <tr>
+                  <td>JFIF thumbnail</td>
+                  <td>Removes the thumbnail and keeps the small, harmless JFIF header.</td>
+                </tr>
+                <tr>
+                  <td>Trailer</td>
+                  <td>Reports it ("Hidden data after the end of the image") and cuts it off.</td>
+                </tr>
+                <tr>
+                  <td>Image data</td>
+                  <td>Copies it byte for byte. Nothing is decoded or re-encoded.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            After cleaning, Exifade reads the new file again. It only says "Verified clean" when no
+            thumbnail, trailer or other personal metadata is left.
+          </p>
+
+          <h2>Checking your own files</h2>
+          <p>
+            Drop a photo into Exifade and look at the file anatomy under the preview. If the file
+            has a thumbnail, it appears in the corner of the preview as "Hidden thumbnail", so you
+            can compare it with the photo. A trailer shows up as the last block of the bar.
+          </p>
+
+          <h2>A note on cropping and blurring</h2>
+          <p>
+            Removing the thumbnail fixes the copy inside the metadata. It doesn't make a weak edit
+            safe: a light blur or a thin black bar can sometimes be undone or read through. For
+            something that must stay hidden, cover it fully with a solid shape, or crop it out, then
+            clean the file.
+          </p>
+          <!--layout:cta-->
+        </article>
+        <div class="guide-side">
+          <!--layout:related-->
+        </div>
+      </div>
+    </main>
+
+    <!--layout:footer-->
+
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

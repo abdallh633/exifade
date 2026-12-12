@@ -4,10 +4,14 @@
  */
 
 import rules from '../../../shared/rules.json';
+import { buildAnatomy } from './anatomy.js';
+import { PROTOCOL_VERSION } from './protocol.js';
 import { readMetadata } from './reader.js';
 import { assessRisk } from './risk.js';
 import { stripMetadata } from './strip/index.js';
 import { verifyClean } from './verify.js';
+
+export { PROTOCOL_VERSION };
 
 /**
  * @typedef {object} CleanOptions
@@ -21,9 +25,26 @@ import { verifyClean } from './verify.js';
  * @param {ArrayBuffer} buffer
  */
 export async function analyzeBuffer(buffer) {
-  const result = await readMetadata(new Uint8Array(buffer));
+  const bytes = new Uint8Array(buffer);
+  const result = await readMetadata(bytes);
   const report = assessRisk(result, rules);
-  return { result, report };
+  const anatomy = safeAnatomy(bytes, result.type, result.thumbnailBytes);
+  return { result, report, anatomy };
+}
+
+/**
+ * The file anatomy for the bar, or null. It is only a picture of the file, so a
+ * problem here must never break reading or cleaning.
+ * @param {Uint8Array} bytes
+ * @param {string} [type]
+ * @param {number} [thumbnailBytes]
+ */
+function safeAnatomy(bytes, type, thumbnailBytes = 0) {
+  try {
+    return buildAnatomy(bytes, { type, thumbnailBytes });
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -35,7 +56,8 @@ export async function analyzeBuffer(buffer) {
 export async function cleanBuffer(buffer, options = {}, reencode) {
   const strip = await stripMetadata(new Uint8Array(buffer), { ...options, reencode });
   const verify = strip.ok && strip.bytes ? await verifyClean(strip.bytes, rules) : null;
-  return { strip, verify };
+  const anatomy = strip.ok && strip.bytes ? safeAnatomy(strip.bytes) : null;
+  return { strip, verify, anatomy };
 }
 
 /**
@@ -65,13 +87,20 @@ export async function handleRequest(message, { reencode } = {}) {
   try {
     switch (message?.op) {
       case 'ping':
-        return { reply: { id, ok: true, canReencode: !!reencode }, transfer: [] };
+        return {
+          reply: { id, ok: true, canReencode: !!reencode, version: PROTOCOL_VERSION },
+          transfer: [],
+        };
       case 'analyze': {
-        const { result, report } = await analyzeBuffer(message.buffer);
-        return { reply: { id, ok: true, result, report }, transfer: [] };
+        const { result, report, anatomy } = await analyzeBuffer(message.buffer);
+        return { reply: { id, ok: true, result, report, anatomy }, transfer: [] };
       }
       case 'clean': {
-        const { strip, verify } = await cleanBuffer(message.buffer, message.options, reencode);
+        const { strip, verify, anatomy } = await cleanBuffer(
+          message.buffer,
+          message.options,
+          reencode,
+        );
         /** @type {ArrayBuffer[]} */
         const transfer = [];
         if (strip.bytes) {
@@ -80,7 +109,7 @@ export async function handleRequest(message, { reencode } = {}) {
           transfer.push(buffer);
         }
         /** @type {any} */
-        const reply = { id, ok: true, strip, verify };
+        const reply = { id, ok: true, strip, verify, anatomy };
         // No canvas here: hand the original back, so the page can re-encode it itself.
         if (!strip.ok && !reencode && strip.type !== 'unknown') {
           reply.needsReencode = true;

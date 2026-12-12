@@ -5,6 +5,8 @@
  * attacker-controlled and could contain HTML.
  */
 
+import { icon } from './icons.js';
+
 /**
  * Create an element with optional text and class.
  * @param {Document} doc
@@ -21,55 +23,44 @@ export function el(doc, tag, text, className) {
 }
 
 /**
- * A `type="button"` button (so it never submits a form).
+ * A `type="button"` button (so it never submits a form), with an optional icon.
  * @param {Document} doc
  * @param {string} [text]
  * @param {string} [className]
+ * @param {string} [iconName]  a Lucide icon from ui/icons.js, drawn before the text
  * @returns {HTMLButtonElement}
  */
-export function button(doc, text, className) {
+export function button(doc, text, className, iconName) {
   const node = /** @type {HTMLButtonElement} */ (el(doc, 'button', undefined, className));
-  if (text !== undefined) setIconText(node, text);
+  if (text !== undefined) setButtonContent(node, text, iconName);
   node.type = 'button';
   return node;
 }
 
-// Emoji and symbols used as decoration in our own UI strings ("🧹 Clean", "Re-encoded ⚠️").
-const ICON =
-  /([\p{Extended_Pictographic}\u2190-\u21FF\u2460-\u24FF\u25A0-\u25FF\u2700-\u27BF\u2B00-\u2BFF]\uFE0F?)/u;
-
 /**
- * Put one of our own UI strings into `node`, wrapping each icon in an `aria-hidden` span,
- * so screen readers say "Clean" instead of "broom Clean". textContent stays the same.
- * Only for fixed UI text: metadata values go through `el()` untouched.
+ * Replace a button's content with an optional icon and a text label. The icon is
+ * hidden from screen readers, so `textContent` (and the accessible name) is the text.
  * @param {HTMLElement} node
  * @param {string} text
+ * @param {string} [iconName]
  */
-export function setIconText(node, text) {
+export function setButtonContent(node, text, iconName) {
   const doc = node.ownerDocument;
-  const parts = text.split(ICON).filter((part) => part !== '');
-  node.replaceChildren(
-    ...parts.map((part) => {
-      if (!ICON.test(part)) return part;
-      const icon = doc.createElement('span');
-      icon.className = 'ui-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = part;
-      return icon;
-    }),
-  );
+  const label = el(doc, 'span', text, 'button-label');
+  node.replaceChildren(...(iconName ? [icon(doc, iconName)] : []), label);
 }
 
 /**
- * `el()` for fixed UI text that may contain icons (see setIconText).
+ * An element that starts with an icon, then the text (status lines, list items).
  * @param {Document} doc
  * @param {string} tag
+ * @param {string} iconName
  * @param {string} text
  * @param {string} [className]
  */
-export function iconEl(doc, tag, text, className) {
+export function withIcon(doc, tag, iconName, text, className) {
   const node = el(doc, tag, undefined, className);
-  setIconText(node, text);
+  node.append(icon(doc, iconName), el(doc, 'span', text));
   return node;
 }
 

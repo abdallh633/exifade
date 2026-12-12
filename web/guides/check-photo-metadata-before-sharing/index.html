@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%PAGE_TITLE%</title>
+    <meta name="description" content="%PAGE_DESCRIPTION%" />
+    <!-- Head tags: seoPlugin() (seo.config.js). Top bar, footer, breadcrumbs, related
+         guides and the call to action: layoutPlugin() (layout.config.js). -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13161a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Not deferred: it sets the colour theme before the first paint. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+
+    <!--layout:header-->
+
+    <main id="content" class="page-main" tabindex="-1">
+      <div class="container guide-grid">
+        <article class="prose">
+          <!--layout:breadcrumbs-->
+          <header class="guide-header">
+            <h1>Check photo metadata before you share</h1>
+            <p class="lede">
+              Before a photo goes to a stranger, a buyer, a publication or a public page, check what
+              the file carries. A two-minute habit, with a checklist for the people who need it
+              most.
+            </p>
+            <p class="guide-meta">
+              By Abdellah Mohamed · Updated <time datetime="2026-12-09">9 December 2026</time> · 5
+              min read
+            </p>
+          </header>
+          <h2>Who should check</h2>
+          <ul>
+            <li>
+              <strong>Sellers</strong> on marketplaces and classifieds: photos taken at home can
+              carry your address.
+            </li>
+            <li>
+              <strong>Journalists and researchers:</strong> metadata can identify a source's device,
+              location or the time a photo was taken.
+            </li>
+            <li>
+              <strong>Anyone sending photos to people they don't know:</strong> dating, renting,
+              lost and found, online sales.
+            </li>
+            <li>
+              <strong>Parents</strong> posting pictures of children, and anyone posting photos of
+              their home, car or daily routine.
+            </li>
+          </ul>
+
+          <h2>The checklist</h2>
+          <ul class="checklist">
+            <li>
+              {{icon:check}}<span
+                ><strong>Location.</strong> Is there GPS data or a place name? Turn off camera
+                location for the future and clean the file now. (<a
+                  href="/guides/remove-location-from-photos/"
+                  >How</a
+                >.)</span
+              >
+            </li>
+            <li>
+              {{icon:check}}<span
+                ><strong>Device.</strong> Is there a serial number? It can link this photo to others
+                from the same camera.</span
+              >
+            </li>
+            <li>
+              {{icon:check}}<span
+                ><strong>Names.</strong> Is your name in the author, owner or copyright fields?
+                Cameras and editors often fill these in from their settings.</span
+              >
+            </li>
+            <li>
+              {{icon:check}}<span
+                ><strong>Time.</strong> Does the date and time matter? For some people it
+                does.</span
+              >
+            </li>
+            <li>
+              {{icon:check}}<span
+                ><strong>Hidden images.</strong> Is there a thumbnail or data after the image? (<a
+                  href="/guides/hidden-thumbnails-in-photos/"
+                  >Why it matters</a
+                >.)</span
+              >
+            </li>
+            <li>
+              {{icon:check}}<span
+                ><strong>The picture itself.</strong> House numbers, street signs, car plates,
+                documents, screens, reflections. Metadata tools can't see these.</span
+              >
+            </li>
+            <li>
+              {{icon:check}}<span
+                ><strong>The file you actually send.</strong> Check the copy that leaves your
+                device, not the one in your gallery.</span
+              >
+            </li>
+          </ul>
+
+          <h2>Does the platform remove metadata for me?</h2>
+          <p>
+            Sometimes. Behaviour varies between services, between apps and websites of the same
+            service, and over time, and services don't always document it. Treat the table below as
+            a rough guide, not a guarantee.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">How the photo is shared</th>
+                  <th scope="col">What usually happens</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Posted publicly on a large social network</td>
+                  <td>
+                    Most metadata is usually removed from the published image. The service may still
+                    read it when you upload.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Sent as a photo in a messaging app</td>
+                  <td>Often recompressed, which usually drops metadata, but this varies by app.</td>
+                </tr>
+                <tr>
+                  <td>Sent as a "file" or "document" in a messaging app</td>
+                  <td>Usually the original file, metadata included.</td>
+                </tr>
+                <tr>
+                  <td>Email attachment</td>
+                  <td>Usually the original file, metadata included.</td>
+                </tr>
+                <tr>
+                  <td>Cloud storage or file transfer link</td>
+                  <td>Usually the original file, metadata included.</td>
+                </tr>
+                <tr>
+                  <td>Marketplaces, forums, small websites</td>
+                  <td>Varies a lot. Some keep the original file.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The safe approach is to clean the file yourself before it leaves your device. Then it
+            doesn't matter what the platform does.
+          </p>
+
+          <h2>How to check with Exifade</h2>
+          <ol>
+            <li>
+              Open <a href="/">Exifade</a> and add the photo. It is read on your device and never
+              uploaded.
+            </li>
+            <li>
+              Read the summary at the top of the result, for example "The exact location, the
+              camera's serial number and a name are stored in this file."
+            </li>
+            <li>
+              Open any finding to see the evidence and what to do. "All fields" shows everything the
+              file contains.
+            </li>
+            <li>
+              Choose <strong>Clean</strong>, wait for "Verified clean", and share the downloaded
+              copy.
+            </li>
+          </ol>
+          <p>
+            To check what a platform did, download your own photo back from it and drop that file
+            into Exifade.
+          </p>
+
+          <h2>Make it a habit</h2>
+          <p>
+            The easiest way to stay safe is to change what your camera writes in the first place. On
+            your phone, turn off location for the camera app, or set it to ask each time. In camera
+            and editing software, check the settings for an author, owner or copyright name and
+            remove it if you don't want it in every file.
+          </p>
+          <p>
+            Then keep one simple rule: a photo that leaves your hands as a file gets cleaned first.
+            It takes a few seconds, works offline once the page is loaded, and the cleaned copy
+            looks exactly the same, because Exifade removes the metadata without touching the image
+            data. If you share many photos at once, add them all and download the cleaned copies as
+            one ZIP file.
+          </p>
+          <!--layout:cta-->
+        </article>
+        <div class="guide-side">
+          <!--layout:related-->
+        </div>
+      </div>
+    </main>
+
+    <!--layout:footer-->
+
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

@@ -3,7 +3,7 @@
  * Cropping a photo often leaves this preview untouched, so it can reveal what was cut out.
  */
 
-import { button, el, linkDisclosure } from './dom.js';
+import { button, el, linkDisclosure, setButtonContent } from './dom.js';
 
 export const THUMBNAIL_CAPTION =
   'This small copy is hidden inside your file. If you cropped the photo, it may still show the parts you cut out.';
@@ -26,7 +26,7 @@ export function isJpeg(data) {
  * @returns {{ button: HTMLButtonElement, panel: HTMLElement }}
  */
 export function createThumbnailPreview({ doc, data, urls }) {
-  const trigger = button(doc, 'View', 'small-button thumb-button');
+  const trigger = button(doc, 'View', 'button button-ghost button-sm thumb-button', 'eye');
   trigger.setAttribute('aria-label', 'View the hidden thumbnail');
   const panel = el(doc, 'div', undefined, 'thumbnail-preview');
   let built = false;
@@ -52,7 +52,7 @@ export function createThumbnailPreview({ doc, data, urls }) {
 
   linkDisclosure(trigger, panel, false, (open) => {
     if (open && !built) build();
-    trigger.textContent = open ? 'Hide' : 'View';
+    setButtonContent(trigger, open ? 'Hide' : 'View', 'eye');
   });
   return { button: trigger, panel };
 }

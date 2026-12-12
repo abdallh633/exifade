@@ -63,7 +63,7 @@ export function createSummaryBar({ onClearAll, extra, doc = document }) {
   live.setAttribute('role', 'status');
   live.setAttribute('aria-live', 'polite');
   const chipSlot = el(doc, 'span', undefined, 'summary-level');
-  const clear = button(doc, 'Clear all', 'action-button clear-all');
+  const clear = button(doc, 'Clear all', 'button button-ghost button-sm clear-all', 'x');
   clear.addEventListener('click', () => onClearAll());
   element.append(chipSlot, text, clear);
   if (extra) element.append(extra);

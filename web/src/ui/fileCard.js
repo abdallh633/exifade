@@ -1,10 +1,13 @@
 /**
- * One result card: preview, name, risk badge, findings, actions and the field table.
+ * One result card. Two columns on wide screens: the preview (with the hidden thumbnail
+ * inset), name, type, size and the file anatomy bar on the left; the risk summary and the
+ * findings on the right. Then the actions and their panels (clean result, map, fields).
  *
  * All text from the file goes through textContent, never innerHTML: metadata is
  * attacker-controlled and could contain HTML.
  */
 
+import { blockSeverities } from '../core/anatomy.js';
 import { cleanFileName } from '../core/filename.js';
 import { formatSize } from '../core/format.js';
 import {
@@ -13,13 +16,16 @@ import {
   renderCleanDone,
   renderCleanFailed,
 } from './cleanPanel.js';
-import { button, createUrlTracker, el, iconEl, setIconText } from './dom.js';
+import { createAnatomyBar } from './anatomyBar.js';
+import { button, createUrlTracker, el, setButtonContent, withIcon } from './dom.js';
 import { downloadBlob } from './download.js';
 import { renderFindings } from './findingsList.js';
+import { icon } from './icons.js';
 import { createMapControl } from './map.js';
 import { createMetadataTable } from './metadataTable.js';
 import { DEFAULT_OPTIONS, sameOptions } from './options.js';
 import { renderRiskBadge } from './riskBadge.js';
+import { isJpeg } from './thumbnailPreview.js';
 
 /** File extensions and the type they should contain. */
 const EXTENSION_TYPES = {
@@ -102,8 +108,9 @@ export function extensionMismatch(fileName, type) {
 function renderPreview(doc, file, isImage, urls) {
   const box = el(doc, 'div', undefined, 'card-preview');
   const placeholder = () => {
-    box.replaceChildren(el(doc, 'span', isImage ? '🖼' : '📄', 'preview-placeholder'));
-    box.firstElementChild?.setAttribute('aria-hidden', 'true');
+    const holder = el(doc, 'span', undefined, 'preview-placeholder');
+    holder.append(icon(doc, isImage ? 'file-image' : 'file', 24));
+    box.replaceChildren(holder);
   };
   if (!file || !isImage) {
     placeholder();
@@ -124,21 +131,34 @@ function renderPreview(doc, file, isImage, urls) {
 }
 
 /**
- * Header: preview, name (ellipsis + full name in title), type/size line and badge.
+ * The hidden thumbnail, small, in the corner of the preview: the thing people don't
+ * expect to be in their file. Only for JPEG thumbnails the reader kept.
  * @param {Document} doc
- * @param {object} input
- * @param {string} input.name
- * @param {string} input.meta
- * @param {HTMLElement} input.preview
- * @param {HTMLElement} input.badge
+ * @param {Uint8Array|null|undefined} data
+ * @param {import('./dom.js').UrlTracker} urls
  */
-function renderHeader(doc, { name, meta, preview, badge }) {
+function renderThumbnailInset(doc, data, urls) {
+  if (!isJpeg(data)) return null;
+  const inset = el(doc, 'figure', undefined, 'thumb-inset');
+  const img = /** @type {HTMLImageElement} */ (el(doc, 'img'));
+  img.src = urls.create(new Blob([/** @type {BlobPart} */ (data)], { type: 'image/jpeg' }));
+  img.alt = 'The hidden thumbnail stored inside this file';
+  img.decoding = 'async';
+  inset.append(img, el(doc, 'figcaption', 'Hidden thumbnail'));
+  return inset;
+}
+
+/**
+ * Header: name (ellipsis + full name in title) and the type/size line.
+ * @param {Document} doc
+ * @param {string} name
+ * @param {string} meta
+ */
+function renderHeader(doc, name, meta) {
   const header = el(doc, 'header', undefined, 'card-header');
-  const info = el(doc, 'div', undefined, 'card-info');
   const title = el(doc, 'h2', name, 'card-title');
   title.title = name;
-  info.append(title, el(doc, 'p', meta, 'card-meta'));
-  header.append(preview, info, badge);
+  header.append(title, el(doc, 'p', meta, 'card-meta mono'));
   return header;
 }
 
@@ -150,6 +170,7 @@ function renderHeader(doc, { name, meta, preview, badge }) {
  * @param {number} input.size
  * @param {import('../core/reader.js').MetadataResult} input.result
  * @param {import('../core/risk.js').RiskReport} input.report
+ * @param {import('../core/anatomy.js').Anatomy|null} [input.anatomy]  for the anatomy bar
  * @param {Record<string, {label: string, icon: string}>} input.categories  rules.categories
  * @param {Blob} [input.file]  the original file, for the preview
  * @param {(card: Card) => void} [input.onRemove]
@@ -166,6 +187,7 @@ export function createFileCard({
   size,
   result,
   report,
+  anatomy = null,
   categories,
   file,
   onRemove,
@@ -190,41 +212,57 @@ export function createFileCard({
   if (mismatch) meta.push(mismatch);
 
   const isImage = result.type !== 'unknown';
-  element.append(
-    renderHeader(doc, {
-      name,
-      meta: meta.join(' · '),
-      preview: renderPreview(doc, file, isImage, urls),
-      badge: renderRiskBadge(doc, report, result.error),
-    }),
-  );
+  const severities = blockSeverities(report, result.fields);
+  const grid = el(doc, 'div', undefined, 'card-grid');
+  const aside = el(doc, 'div', undefined, 'card-aside');
+  const main = el(doc, 'div', undefined, 'card-main');
+  const preview = renderPreview(doc, file, isImage, urls);
+  if (file && isImage) {
+    const inset = renderThumbnailInset(doc, result.thumbnailData, urls);
+    if (inset) preview.append(inset);
+  }
+  aside.append(preview, renderHeader(doc, name, meta.join(' · ')));
+  if (anatomy) {
+    aside.append(createAnatomyBar({ doc, anatomy, label: 'File anatomy', severities }));
+  }
+  main.append(renderRiskBadge(doc, report, result.error));
 
   if (result.error === 'unsupported') {
-    element.append(
-      el(
+    main.append(
+      withIcon(
         doc,
         'p',
+        'circle-x',
         "This doesn't look like an image Exifade can read. Try a JPEG, PNG, WebP or HEIC photo.",
         'message error',
       ),
     );
   } else if (result.error === 'corrupt') {
-    element.append(
-      el(doc, 'p', 'This file is damaged and no metadata could be read from it.', 'message error'),
+    main.append(
+      withIcon(
+        doc,
+        'p',
+        'circle-x',
+        'This file is damaged and no metadata could be read from it.',
+        'message error',
+      ),
     );
   }
   if (result.malformed && !result.error) {
-    element.append(
-      iconEl(
+    main.append(
+      withIcon(
         doc,
         'p',
-        '⚠️ Damaged file: some parts could not be read, so there may be more hidden data.',
+        'triangle-exclamation',
+        'Damaged file: some parts could not be read, so there may be more hidden data.',
         'message warning',
       ),
     );
   }
 
-  if (report.assessable) element.append(renderFindings({ doc, report, result, urls }));
+  if (report.assessable) main.append(renderFindings({ doc, report, result, urls }));
+  grid.append(aside, main);
+  element.append(grid);
 
   // Action row: Clean first, then map and fields, Remove at the end.
   const actions = el(doc, 'div', undefined, 'card-actions');
@@ -246,14 +284,16 @@ export function createFileCard({
     panels.append(table.panel);
   }
   const spacer = el(doc, 'span', undefined, 'actions-spacer');
-  const remove = button(doc, '✕ Remove', 'action-button remove-button');
+  const remove = button(doc, 'Remove', 'button button-ghost remove-button', 'x');
   remove.setAttribute('aria-label', `Remove ${name}`);
   actions.append(spacer, remove);
   element.append(actions, panels);
 
   if (result.notes.length) {
     const details = el(doc, 'details', undefined, 'notes');
-    details.append(el(doc, 'summary', 'Reader notes'));
+    const summary = el(doc, 'summary', undefined);
+    summary.append(icon(doc, 'chevron-right'), el(doc, 'span', 'Reader notes'));
+    details.append(summary);
     const list = el(doc, 'ul');
     for (const note of result.notes) list.append(el(doc, 'li', note));
     details.append(list);
@@ -275,7 +315,7 @@ export function createFileCard({
   /** @type {Promise<{ok: boolean, error?: string}>|null} */
   let running = null;
 
-  const cleanButton = button(doc, '🧹 Clean', 'action-button primary clean-button');
+  const cleanButton = button(doc, 'Clean', 'button button-primary clean-button', 'eraser');
   cleanButton.setAttribute('aria-label', `Clean ${name}`);
   if (canClean) actions.prepend(cleanButton);
 
@@ -285,14 +325,14 @@ export function createFileCard({
     const busy = next === 'cleaning';
     element.setAttribute('aria-busy', String(busy));
     cleanButton.disabled = busy || next === 'done';
-    cleanButton.replaceChildren();
-    if (busy) {
-      const spinner = el(doc, 'span', undefined, 'spinner');
-      spinner.setAttribute('aria-hidden', 'true');
-      cleanButton.append(spinner, 'Cleaning…');
-    } else {
-      setIconText(cleanButton, next === 'done' ? '✓ Cleaned' : '🧹 Clean');
-    }
+    // Keep the width while the label changes, so the row doesn't jump.
+    if (busy && cleanButton.offsetWidth)
+      cleanButton.style.minWidth = `${cleanButton.offsetWidth}px`;
+    if (!busy) cleanButton.style.minWidth = '';
+    if (busy) setButtonContent(cleanButton, 'Cleaning…', 'loader-circle');
+    else if (next === 'done') setButtonContent(cleanButton, 'Cleaned', 'check');
+    else setButtonContent(cleanButton, 'Clean', 'eraser');
+    cleanButton.classList.toggle('is-loading', busy);
     // The accessible name starts with the visible words (WCAG 2.5.3 "label in name").
     const word = { cleaning: 'Cleaning', done: 'Cleaned' }[next] ?? 'Clean';
     cleanButton.setAttribute('aria-label', `${word} ${name}`);
@@ -324,7 +364,7 @@ export function createFileCard({
       !sameOptions(cleaned.options, currentOptions);
     if (stale && !staleNotice && resultPanel) {
       staleNotice = el(doc, 'p', 'Options changed: ', 'message warning stale-notice');
-      const again = button(doc, 'Clean again', 'action-button clean-again');
+      const again = button(doc, 'Clean again', 'button button-secondary button-sm clean-again');
       again.addEventListener('click', () => card.clean?.());
       staleNotice.append(again);
       resultPanel.querySelector('.clean-heading')?.after(staleNotice);
@@ -353,10 +393,14 @@ export function createFileCard({
     try {
       // Read the file again: the original bytes aren't kept in memory after analysis.
       const buffer = await /** @type {Blob} */ (file).arrayBuffer();
-      const { strip, verify } = await /** @type {NonNullable<typeof engine>} */ (engine).clean(
-        buffer,
-        { ...options, orientation: result.orientation },
-      );
+      const {
+        strip,
+        verify,
+        anatomy: anatomyAfter,
+      } = await /** @type {NonNullable<typeof engine>} */ (engine).clean(buffer, {
+        ...options,
+        orientation: result.orientation,
+      });
       if (destroyed) return { ok: false, error: 'removed' };
       if (!strip.ok || !strip.bytes) return fail(failureMessage(strip), focus);
       const mimeType = strip.mimeType ?? 'application/octet-stream';
@@ -373,6 +417,9 @@ export function createFileCard({
         before: report,
         fileName,
         onDownload: () => card.download?.(),
+        anatomyBefore: anatomy,
+        anatomyAfter: anatomyAfter ?? null,
+        severities,
       });
       setState('done');
       showPanel(panel, focus);
@@ -441,10 +488,10 @@ export function createErrorCard({ name, message, onRemove, doc = document }) {
   const title = el(doc, 'h2', name, 'card-title');
   title.title = name;
   const actions = el(doc, 'div', undefined, 'card-actions');
-  const remove = button(doc, '✕ Remove', 'action-button remove-button');
+  const remove = button(doc, 'Remove', 'button button-ghost remove-button', 'x');
   remove.setAttribute('aria-label', `Remove ${name}`);
   actions.append(el(doc, 'span', undefined, 'actions-spacer'), remove);
-  element.append(title, el(doc, 'p', message, 'message error'), actions);
+  element.append(title, withIcon(doc, 'p', 'circle-x', message, 'message error'), actions);
   /** @type {Card} */
   const card = {
     element,

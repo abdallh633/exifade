@@ -1,12 +1,11 @@
 /**
- * Colour theme toggle: Auto → Light → Dark. Auto follows the system setting.
+ * Colour theme toggle: Auto → Light → Dark. Auto follows the system setting. The button
+ * holds one icon per mode (layout.config.js); CSS shows the one for `data-theme-mode`.
  *
  * public/theme-init.js applies the saved choice before the first paint (no inline script,
  * because the CSP blocks those); this module keeps it up to date afterwards. Both use the
  * same storage key and the same `data-theme` / `data-theme-mode` attributes on <html>.
  */
-
-import { setIconText } from './dom.js';
 
 export const THEME_KEY = 'exifade.theme';
 export const MODES = /** @type {const} */ (['auto', 'light', 'dark']);
@@ -14,9 +13,8 @@ export const MODES = /** @type {const} */ (['auto', 'light', 'dark']);
 /** @typedef {typeof MODES[number]} ThemeMode */
 
 const LABELS = { auto: 'Auto', light: 'Light', dark: 'Dark' };
-const ICONS = { auto: '◐', light: '☀', dark: '☾' };
 // The top bar's background, so the browser UI around the page matches it.
-export const THEME_COLORS = { light: '#ffffff', dark: '#161b22' };
+export const THEME_COLORS = { light: '#ffffff', dark: '#13161a' };
 
 /**
  * @param {string|null|undefined} mode
@@ -78,7 +76,6 @@ export function initThemeToggle({ button, doc = document, storage, media }) {
     const theme = resolveTheme(mode, !!query?.matches);
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
-    setIconText(button, ICONS[mode]);
     button.setAttribute('aria-label', themeLabel(mode));
     button.title = themeLabel(mode);
     // Auto: the two <meta name="theme-color" media="…"> tags already follow the system.

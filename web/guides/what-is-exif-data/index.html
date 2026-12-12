@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%PAGE_TITLE%</title>
+    <meta name="description" content="%PAGE_DESCRIPTION%" />
+    <!-- Head tags: seoPlugin() (seo.config.js). Top bar, footer, breadcrumbs, related
+         guides and the call to action: layoutPlugin() (layout.config.js). -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13161a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Not deferred: it sets the colour theme before the first paint. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+
+    <!--layout:header-->
+
+    <main id="content" class="page-main" tabindex="-1">
+      <div class="container guide-grid">
+        <article class="prose">
+          <!--layout:breadcrumbs-->
+          <header class="guide-header">
+            <h1>What is EXIF data? Photo metadata explained</h1>
+            <p class="lede">
+              Most photo files carry more than the picture: a record of the camera, the settings,
+              the time, often the place, and sometimes your name. This guide explains what that data
+              is, where it comes from, and what it can reveal.
+            </p>
+            <p class="guide-meta">
+              By Abdellah Mohamed · Updated <time datetime="2026-12-09">9 December 2026</time> · 7
+              min read
+            </p>
+          </header>
+          <p>
+            "Metadata" means data about data. In a photo file it is text and numbers stored next to
+            the image: which camera took it, when, with which settings, and sometimes where and by
+            whom. Viewers use some of it (to show the photo the right way up, for example), but most
+            people never see it.
+          </p>
+          <p>
+            Three standards hold most of it: EXIF, XMP and IPTC. A single photo can contain all
+            three.
+          </p>
+
+          <h2>EXIF: what the camera records</h2>
+          <p>
+            EXIF (Exchangeable Image File Format) was created by Japanese camera makers in the
+            1990s, and almost every camera and phone writes it. A typical EXIF block contains:
+          </p>
+          <ul>
+            <li>
+              <strong>The device:</strong> maker and model, and on many cameras the lens and a
+              serial number.
+            </li>
+            <li>
+              <strong>The settings:</strong> exposure time, aperture, ISO, focal length, flash.
+            </li>
+            <li>
+              <strong>Time:</strong> the date and time the photo was taken, often with the time
+              zone.
+            </li>
+            <li><strong>Orientation:</strong> which way up the camera was held.</li>
+            <li>
+              <strong>Location:</strong> GPS latitude and longitude, often altitude and direction,
+              when location is on.
+            </li>
+            <li><strong>A thumbnail:</strong> a small preview copy of the photo.</li>
+            <li><strong>Software:</strong> the firmware or app that saved the file.</li>
+          </ul>
+
+          <h2>XMP: what editing software adds</h2>
+          <p>
+            XMP (Extensible Metadata Platform) was introduced by Adobe and is stored as XML text.
+            Photo editors and organising apps use it for ratings, labels, keywords, the creator's
+            name and copyright, and an editing history: which program saved the file, when, and IDs
+            that link an edited copy to its original.
+          </p>
+
+          <h2>IPTC: what newsrooms and agencies use</h2>
+          <p>
+            IPTC metadata comes from the International Press Telecommunications Council, a news
+            industry body. It holds descriptive fields for publishing: a caption, a headline,
+            keywords, the photographer's name, the credit line, and place names such as city and
+            country. Agencies and stock libraries rely on it, and so do many photo management apps.
+          </p>
+
+          <h2>Where it lives in the file</h2>
+          <p>
+            The metadata sits in its own blocks, separate from the compressed image data. In a JPEG,
+            EXIF and XMP are each stored in an "APP1" segment near the start of the file, and IPTC
+            in an "APP13" segment. PNG and WebP files have their own chunks for the same data.
+            Because the blocks are separate, they can be removed without touching the picture.
+          </p>
+          <figure class="diagram">
+            <div class="diagram-slot" data-example-anatomy></div>
+            <figcaption>
+              A test photo drawn to scale, before and after cleaning. The coloured blocks near the
+              start are metadata; most of the file is the image data, which stays the same.
+            </figcaption>
+          </figure>
+
+          <h2>Why the data exists</h2>
+          <p>
+            Most of it is useful. Photographers use the settings to learn from their shots, apps
+            sort photos by date and place, viewers use the orientation, agencies use captions and
+            credits, and colour profiles keep colours accurate. The problem is that the same file
+            goes to places where none of that is needed, such as a marketplace listing or a message
+            to a stranger.
+          </p>
+
+          <h2>What it can reveal</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Stored in</th>
+                  <th scope="col">What it can reveal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GPS coordinates</td>
+                  <td>EXIF, sometimes XMP</td>
+                  <td>Where you live, work or spend time</td>
+                </tr>
+                <tr>
+                  <td>Serial number</td>
+                  <td>EXIF</td>
+                  <td>That photos posted under different names come from one camera</td>
+                </tr>
+                <tr>
+                  <td>Names and copyright</td>
+                  <td>EXIF, XMP, IPTC</td>
+                  <td>Who took the photo or owns the camera</td>
+                </tr>
+                <tr>
+                  <td>Date and time</td>
+                  <td>EXIF, XMP, IPTC</td>
+                  <td>When you were at a place</td>
+                </tr>
+                <tr>
+                  <td>Thumbnail</td>
+                  <td>EXIF</td>
+                  <td>Parts of the photo you cropped out</td>
+                </tr>
+                <tr>
+                  <td>Editing history</td>
+                  <td>XMP</td>
+                  <td>Which software you use, and links between copies</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Not every photo has all of this. It depends on the device, its settings and the apps the
+            file went through. The only way to know is to look at the file itself.
+          </p>
+
+          <h2>How to see and remove it</h2>
+          <p>
+            Exifade lists every field it finds, explains the risky ones, and gives a privacy score.
+            Cleaning removes the metadata blocks and keeps only what is needed to show the photo
+            correctly (the rotation and the colour profile, which you can remove too). Then it reads
+            the new file again to check. It runs in your browser and never uploads the photo.
+          </p>
+          <!--layout:cta-->
+        </article>
+        <div class="guide-side">
+          <!--layout:related-->
+        </div>
+      </div>
+    </main>
+
+    <!--layout:footer-->
+
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

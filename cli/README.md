@@ -16,7 +16,7 @@ history, hidden thumbnails, data after the end of the image) and writes cleaned 
 
 ## Install
 
-Python 3.10 or newer. Current version: **1.1.0** (`exifade version`).
+Python 3.10 or newer. Current version: **1.2.0** (`exifade version`).
 
 ```bash
 # straight from GitHub, as an isolated tool (recommended)

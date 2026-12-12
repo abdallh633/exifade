@@ -3,34 +3,32 @@
   :root {
     --bg: #fff;
     --surface: #fff;
-    --shadow: none;
+    --surface-2: #fff;
   }
 
   .topbar,
   .skip-link,
-  .hero-promise,
-  #app > .dropzone-section,
-  .sample-row,
-  .empty-steps,
-  .options-panel,
-  .summary-bar button,
-  .batch-bar,
-  .content-section,
+  .hero-grid,
+  .results-toolbar,
+  .section,
   .site-footer,
   .card-actions,
   .clean-actions,
   .map-notice,
   .map-box,
-  .field-search,
+  .table-toolbar,
+  .copy-value,
   button.fields-button {
     display: none !important;
+  }
+
+  .hero {
+    padding: 0;
   }
 
   .card {
     break-inside: avoid;
     border: 1px solid #999;
-    box-shadow: none;
-    animation: none;
   }
 
   .finding-details[hidden] {

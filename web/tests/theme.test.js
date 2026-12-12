@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { button, iconEl, setIconText } from '../src/ui/dom.js';
-import { createEmptyState, createSampleButton, SAMPLE_NAME } from '../src/ui/sample.js';
+import { button, setButtonContent, withIcon } from '../src/ui/dom.js';
+import { EMPTY_TEXT, createEmptyState, createSampleButton, SAMPLE_NAME } from '../src/ui/sample.js';
 import {
   initThemeToggle,
   nextMode,
@@ -139,18 +139,21 @@ describe('initThemeToggle', () => {
 });
 
 describe('icon text', () => {
-  it('hides icons from screen readers but keeps the text', () => {
-    const node = button(document, '🧹 Clean all');
-    expect(node.textContent).toBe('🧹 Clean all');
-    const icons = node.querySelectorAll('[aria-hidden="true"]');
-    expect([...icons].map((i) => i.textContent)).toEqual(['🧹']);
+  it('icons are inline SVG hidden from screen readers; the text stays the name', () => {
+    const node = button(document, 'Clean all', 'button', 'eraser');
+    expect(node.textContent).toBe('Clean all');
+    const svg = node.querySelector('svg');
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.getAttribute('stroke')).toBe('currentColor');
+    expect(svg.classList.contains('icon-eraser')).toBe(true);
 
-    const status = iconEl(document, 'p', 'Re-encoded ⚠️');
-    expect(status.querySelector('[aria-hidden]').textContent).toBe('⚠️');
-    expect(status.textContent).toBe('Re-encoded ⚠️');
+    const status = withIcon(document, 'p', 'triangle-exclamation', 'Re-encoded');
+    expect(status.textContent).toBe('Re-encoded');
+    expect(status.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
 
-    setIconText(node, 'Plain text');
-    expect(node.children).toHaveLength(0);
+    setButtonContent(node, 'Plain text');
+    expect(node.querySelector('svg')).toBeNull();
+    expect(node.textContent).toBe('Plain text');
   });
 });
 
@@ -181,9 +184,9 @@ describe('sample button', () => {
     expect(row.querySelector('button').disabled).toBe(false);
   });
 
-  it('the empty state lists the three steps', () => {
-    expect(createEmptyState(document).textContent).toBe(
-      '1Drop a photo2See what it reveals3Clean & download',
-    );
+  it('the empty state says nothing is uploaded', () => {
+    const note = createEmptyState(document);
+    expect(note.textContent).toBe(EMPTY_TEXT);
+    expect(note.querySelector('svg')).not.toBeNull();
   });
 });

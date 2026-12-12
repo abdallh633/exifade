@@ -3,20 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>%SITE_TITLE%</title>
-    <meta name="description" content="%SITE_DESCRIPTION%" />
-    <!-- canonical, og:url/title/description/image, twitter:* and the JSON-LD block are
-         injected from site.config.js by seoPlugin() in seo.config.js. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Exifade showing a photo with a CRITICAL privacy risk: exact location, camera serial number and owner name"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
+    <title>%PAGE_TITLE%</title>
+    <meta name="description" content="%PAGE_DESCRIPTION%" />
+    <!-- canonical, Open Graph, Twitter and JSON-LD come from seoPlugin() (seo.config.js);
+         the top bar and footer from layoutPlugin() (layout.config.js). -->
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161b22" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#13161a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Not deferred: it sets the colour theme before the first paint (see the file). -->
@@ -25,224 +17,217 @@
   <body>
     <a class="skip-link" href="#tool">Skip to the tool</a>
 
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="logo" href="#top">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
-          <span>Exifade</span>
-        </a>
-        <nav class="topbar-nav" aria-label="Sections">
-          <a href="#how">How it works</a>
-          <a href="#privacy">Privacy</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <div class="topbar-actions">
-          <button type="button" class="icon-button theme-toggle" id="theme-toggle">
-            <span aria-hidden="true">◐</span>
-          </button>
-          <a
-            class="topbar-link"
-            href="https://github.com/abdallh633/exifade"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub<span aria-hidden="true"> ↗</span
-            ><span class="visually-hidden"> (opens in a new tab)</span></a
-          >
-        </div>
-      </div>
-    </header>
+    <!--layout:header-->
 
     <main id="top">
       <section id="tool" class="hero" tabindex="-1" aria-labelledby="page-title">
-        <h1 id="page-title">See what your photos secretly reveal.</h1>
-        <p class="hero-promise">
-          <span aria-hidden="true">🔒 </span>Everything happens on your device. No uploads.
-        </p>
-        <div id="app"></div>
-      </section>
-
-      <section id="how" class="content-section" aria-labelledby="how-title">
-        <h2 id="how-title">How it works</h2>
-        <ol class="steps">
-          <li>
-            <span class="step-number" aria-hidden="true">1</span>
-            <h3>Drop</h3>
-            <p>Drop, paste or choose photos. They are read by this page, on your device.</p>
-          </li>
-          <li>
-            <span class="step-number" aria-hidden="true">2</span>
-            <h3>See the risk</h3>
-            <p>
-              Exifade lists every hidden field, explains what it gives away and gives a privacy
-              score.
+        <div class="container hero-grid">
+          <div class="hero-title">
+            <h1 id="page-title">See what your photos reveal. Remove it.</h1>
+            <p class="hero-sub">
+              Photos carry hidden data: where they were taken, the camera's serial number, names and
+              small preview copies. Exifade shows it and removes it without changing a pixel.
             </p>
-          </li>
-          <li>
-            <span class="step-number" aria-hidden="true">3</span>
-            <h3>Clean &amp; download</h3>
-            <p>
-              The metadata is cut out of the file. The picture itself is not touched, then the
-              result is checked again.
-            </p>
-          </li>
-        </ol>
-
-        <figure class="jpeg-diagram">
-          <ol class="segments" aria-label="The parts of a JPEG file">
-            <li class="segment kept">SOI<span class="visually-hidden"> (kept)</span></li>
-            <li class="segment removed">
-              EXIF: GPS, serial, thumbnail<span class="visually-hidden"> (removed)</span>
-            </li>
-            <li class="segment removed">XMP<span class="visually-hidden"> (removed)</span></li>
-            <li class="segment removed">
-              IPTC: names<span class="visually-hidden"> (removed)</span>
-            </li>
-            <li class="segment kept">Tables<span class="visually-hidden"> (kept)</span></li>
-            <li class="segment kept image">
-              Image data<span class="visually-hidden"> (kept)</span>
-            </li>
-            <li class="segment kept">EOI<span class="visually-hidden"> (kept)</span></li>
-            <li class="segment removed">Trailer<span class="visually-hidden"> (removed)</span></li>
-          </ol>
-          <figcaption>
-            <span class="legend kept" aria-hidden="true"></span> kept byte for byte
-            <span class="legend removed" aria-hidden="true"></span> removed. The image data is
-            copied as it is, never decoded or re-encoded, so not one pixel changes.
-          </figcaption>
-        </figure>
-      </section>
-
-      <section id="why" class="content-section" aria-labelledby="why-title">
-        <h2 id="why-title">Why it matters</h2>
-        <div class="why-grid">
-          <article class="why-card">
-            <h3><span aria-hidden="true">📍 </span>Your location</h3>
-            <p>
-              Phones save GPS coordinates in every photo by default. Shared online, a photo of your
-              garden can show where you live, down to a few metres.
-            </p>
-          </article>
-          <article class="why-card">
-            <h3><span aria-hidden="true">🔢 </span>Your camera's serial number</h3>
-            <p>
-              Many cameras store a unique serial number. It links photos to one camera, so pictures
-              posted under different names can be traced to the same person.
-            </p>
-          </article>
-          <article class="why-card">
-            <h3><span aria-hidden="true">🖼️ </span>A hidden thumbnail</h3>
-            <p>
-              Files often carry a small preview image. Some editors don't update it, so it can still
-              show what you cropped out or blurred.
-            </p>
-          </article>
-          <article class="why-card">
-            <h3><span aria-hidden="true">🧩 </span>Data after the image</h3>
-            <p>
-              Bytes can be stuck after the end of the picture (a "trailer"). Image viewers ignore
-              them, but anyone can read them.
-            </p>
-          </article>
+          </div>
+          <div class="hero-tool">
+            <div id="app"></div>
+          </div>
+          <ul class="trust-list hero-meta" aria-label="How Exifade works">
+            <li>{{icon:monitor-smartphone}}<span>Runs locally</span></li>
+            <li>{{icon:layers}}<span>Lossless</span></li>
+            <li>{{icon:code-xml}}<span>Open source</span></li>
+          </ul>
+        </div>
+        <div class="container">
+          <div id="results"></div>
         </div>
       </section>
 
-      <section id="privacy" class="content-section" aria-labelledby="privacy-title">
-        <h2 id="privacy-title">Your privacy</h2>
-        <ul class="privacy-points">
-          <li>No uploads</li>
-          <li>No cookies</li>
-          <li>No analytics</li>
-          <li>No account</li>
-          <li>Open source</li>
-        </ul>
-        <p>
-          Your photos are read, cleaned and checked by this page, on your own device. They are never
-          sent to a server: there isn't one, the site is a set of static files.
-        </p>
-        <p>
-          The map is optional. It is only loaded from OpenStreetMap after you click "Show on map",
-          and it only asks for map tiles, never for your photo.
-        </p>
-        <p>
-          The page also ships with a strict security policy (a Content Security Policy). It tells
-          your browser to block the page from sending data to any other website, so even a bug could
-          not upload your photos.
-        </p>
-        <p>
-          Don't take our word for it:
-          <a href="https://github.com/abdallh633/exifade" target="_blank" rel="noopener noreferrer"
-            >read the source code on GitHub<span class="visually-hidden">
-              (opens in a new tab)</span
-            ></a
-          >.
-        </p>
+      <section id="how" class="section" aria-labelledby="how-title">
+        <div class="container">
+          <header class="section-header">
+            <h2 id="how-title">How it works</h2>
+            <p>
+              A photo file is a series of blocks. Exifade cuts out the blocks that hold metadata and
+              copies the image data as it is.
+            </p>
+          </header>
+          <ol class="steps">
+            <li>
+              <span class="step-number" aria-hidden="true">01</span>
+              <h3>Add a photo</h3>
+              <p>Drop, paste or choose photos. This page reads them on your device.</p>
+            </li>
+            <li>
+              <span class="step-number" aria-hidden="true">02</span>
+              <h3>See the risk</h3>
+              <p>Every hidden field is listed and explained, with a privacy score.</p>
+            </li>
+            <li>
+              <span class="step-number" aria-hidden="true">03</span>
+              <h3>Clean and check</h3>
+              <p>The metadata blocks are removed, then the new file is read again to verify it.</p>
+            </li>
+          </ol>
+          <figure class="how-anatomy">
+            <div id="how-anatomy" class="how-anatomy-slot"></div>
+            <figcaption>
+              <code>gps_full.jpg</code> (a test photo with fake data) before and after cleaning.
+              Each segment is drawn to scale. The image data is copied byte for byte, so the picture
+              is exactly the same.
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
-      <section id="faq" class="content-section" aria-labelledby="faq-title">
-        <h2 id="faq-title">Questions</h2>
-        <details>
-          <summary>Does cleaning reduce quality?</summary>
-          <p>
-            No. For JPEG, PNG and WebP, Exifade cuts the metadata blocks out of the file and copies
-            the image data unchanged. Only if a file can't be cleaned that way does it redraw the
-            image, and it tells you when it does.
-          </p>
-        </details>
-        <details>
-          <summary>Which formats are supported?</summary>
-          <p>
-            JPEG, PNG and WebP are read and cleaned without any loss. HEIC, AVIF, GIF and TIFF are
-            read too; they can only be cleaned by redrawing the image, and only if your browser can
-            open that format (the page tells you when it redraws).
-          </p>
-        </details>
-        <details>
-          <summary>Why keep rotation and the colour profile?</summary>
-          <p>
-            The rotation tag keeps photos upright and the colour profile keeps colours right.
-            Neither says anything about you. You can remove them too under "Cleaning options".
-          </p>
-        </details>
-        <details>
-          <summary>What can't Exifade remove?</summary>
-          <p>
-            Anything you can see in the picture itself: faces, street signs, house numbers, screens,
-            reflections in windows or glasses. Look at the photo before you share it.
-          </p>
-        </details>
-        <details>
-          <summary>Does it work offline?</summary>
-          <p>
-            Yes. Once the page has loaded, reading and cleaning work without a connection (only the
-            optional map needs the internet).
-          </p>
-        </details>
-        <details>
-          <summary>Is there a command-line version?</summary>
-          <p>
-            Yes. The repository has a small Python tool that scans and cleans whole folders with the
-            same rules, and can run as a CI or pre-commit check. See
-            <code>cli/README.md</code> on GitHub.
-          </p>
-        </details>
+      <section id="why" class="section" aria-labelledby="why-title">
+        <div class="container">
+          <header class="section-header">
+            <h2 id="why-title">Why it matters</h2>
+            <p>What a shared photo can give away, even when the picture itself shows nothing.</p>
+          </header>
+          <ul class="why-grid">
+            <li>
+              {{icon:map-pin:20}}
+              <h3>Your location</h3>
+              <p>
+                Phones can save GPS coordinates in every photo. A picture of your garden can show
+                where you live, to within a few metres.
+              </p>
+            </li>
+            <li>
+              {{icon:hash:20}}
+              <h3>Your camera's serial number</h3>
+              <p>
+                Many cameras store a unique serial number. It can link photos posted under different
+                names to the same camera.
+              </p>
+            </li>
+            <li>
+              {{icon:image:20}}
+              <h3>A hidden thumbnail</h3>
+              <p>
+                Files often carry a small preview image. Some editors don't update it, so it can
+                still show what you cropped out.
+              </p>
+            </li>
+            <li>
+              {{icon:file-clock:20}}
+              <h3>Data after the image</h3>
+              <p>
+                Bytes can follow the end of the picture. Image viewers ignore them, but anyone with
+                the file can read them.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="privacy" class="section" aria-labelledby="privacy-title">
+        <div class="container privacy-grid">
+          <header class="section-header">
+            <h2 id="privacy-title">Privacy</h2>
+            <p>
+              Your photos are read, cleaned and checked by this page, on your device. There is no
+              server to send them to: the site is a set of static files. No cookies, no analytics,
+              no account.
+            </p>
+            <p>
+              The map is optional. It loads from OpenStreetMap only after you choose "Load map", and
+              it asks for map tiles, never for your photo.
+            </p>
+          </header>
+          <div class="verify-box">
+            <h3>{{icon:scan-search}}<span>Verify it yourself</span></h3>
+            <ol>
+              <li>
+                Open your browser's developer tools, choose <strong>Network</strong>, then add a
+                photo. No request carries it.
+              </li>
+              <li>
+                Read the <code>Content-Security-Policy</code> header of this page. It allows
+                connections to this site only, so even a bug could not upload a photo.
+              </li>
+              <li>
+                <a
+                  href="https://github.com/abdallh633/exifade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Read the source code<span class="visually-hidden"> (opens in a new tab)</span></a
+                >. It is MIT licensed, and every release is built and tested in public.
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="guides" class="section" aria-labelledby="guides-title">
+        <div class="container">
+          <header class="section-header">
+            <h2 id="guides-title">Guides</h2>
+            <p>Short explanations of photo metadata, and how to keep it out of what you share.</p>
+          </header>
+          <!--layout:guide-list-->
+        </div>
+      </section>
+
+      <section id="faq" class="section" aria-labelledby="faq-title">
+        <div class="container faq-grid">
+          <header class="section-header">
+            <h2 id="faq-title">Questions</h2>
+          </header>
+          <div class="faq-list">
+            <details>
+              <summary>Does cleaning reduce quality?{{icon:chevron-down}}</summary>
+              <p>
+                No. For JPEG, PNG and WebP, Exifade removes the metadata blocks from the file and
+                copies the image data unchanged. Only when a file can't be cleaned that way does it
+                redraw the image, and it tells you when it does.
+              </p>
+            </details>
+            <details>
+              <summary>Which formats are supported?{{icon:chevron-down}}</summary>
+              <p>
+                JPEG, PNG and WebP are read and cleaned without loss. HEIC, AVIF, GIF and TIFF are
+                read too; they can only be cleaned by redrawing the image, and only if your browser
+                can open that format.
+              </p>
+            </details>
+            <details>
+              <summary>Why keep the rotation and the colour profile?{{icon:chevron-down}}</summary>
+              <p>
+                The rotation tag keeps photos upright and the colour profile keeps colours right.
+                Neither says anything about you. You can remove them too under "Cleaning options".
+              </p>
+            </details>
+            <details>
+              <summary>What can't Exifade remove?{{icon:chevron-down}}</summary>
+              <p>
+                Anything you can see in the picture: faces, street signs, house numbers, screens,
+                reflections in windows or glasses. Look at the photo before you share it.
+              </p>
+            </details>
+            <details>
+              <summary>Does it work offline?{{icon:chevron-down}}</summary>
+              <p>
+                Yes. Once the page has loaded, reading and cleaning work without a connection. Only
+                the optional map needs the internet.
+              </p>
+            </details>
+            <details>
+              <summary>Is there a command-line version?{{icon:chevron-down}}</summary>
+              <p>
+                Yes. The repository has a small Python tool that scans and cleans whole folders with
+                the same rules, and can run as a CI or pre-commit check. See
+                <code>cli/README.md</code> on GitHub.
+              </p>
+            </details>
+          </div>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p>
-        <a href="https://github.com/abdallh633/exifade" target="_blank" rel="noopener noreferrer"
-          >GitHub<span class="visually-hidden"> (opens in a new tab)</span></a
-        >
-        · MIT licence · Made by Abdellah Mohamed ·
-        <a
-          href="https://linkedin.com/in/abdellah-mohamed-42a297353"
-          target="_blank"
-          rel="noopener noreferrer"
-          >LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a
-        >
-        · <span id="app-version"></span>
-      </p>
-    </footer>
+    <!--layout:footer-->
 
     <script type="module" src="/src/main.js"></script>
   </body>

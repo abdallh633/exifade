@@ -1,0 +1,220 @@
+/* The file anatomy bar (src/ui/anatomyBar.js). Neutral for image data and structure,
+   the severity colours for risky metadata, mid grey for other metadata. */
+
+.anatomy {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.anatomy-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.anatomy-title {
+  color: var(--fg-2);
+  font-weight: 600;
+}
+
+.anatomy-total {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.anatomy-frame {
+  position: relative;
+}
+
+.anatomy-track {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  height: 20px;
+  padding: 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.anatomy-seg {
+  display: block;
+  flex: none;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--seg-meta);
+  cursor: default;
+  transition:
+    opacity var(--speed-slow) var(--ease),
+    background-color var(--speed-slow) var(--ease),
+    box-shadow var(--speed-slow) var(--ease);
+}
+
+.anatomy-seg:focus-visible {
+  outline-offset: 1px;
+}
+
+.seg-image {
+  background: var(--seg-image);
+}
+
+.seg-structure {
+  background: var(--seg-structure);
+}
+
+.sev-critical {
+  background: var(--critical);
+}
+
+.sev-high {
+  background: var(--high);
+}
+
+.sev-medium {
+  background: var(--medium);
+}
+
+.sev-low {
+  background: var(--low);
+}
+
+/* Removed by cleaning: the fill fades to an outline, so the gap stays visible. */
+.anatomy-seg.is-removed {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  opacity: 0.9;
+  animation: fade-out var(--speed-slow) var(--ease) both;
+}
+
+/* A removed block that held personal data keeps its colour as an outline on its tint. */
+.anatomy-seg.is-removed.sev-critical {
+  background: var(--critical-bg);
+  box-shadow: inset 0 0 0 1.5px var(--critical);
+}
+
+.anatomy-seg.is-removed.sev-high {
+  background: var(--high-bg);
+  box-shadow: inset 0 0 0 1.5px var(--high);
+}
+
+.anatomy-seg.is-removed.sev-medium {
+  background: var(--medium-bg);
+  box-shadow: inset 0 0 0 1.5px var(--medium);
+}
+
+.anatomy-seg.is-removed.sev-low {
+  background: var(--low-bg);
+  box-shadow: inset 0 0 0 1.5px var(--low);
+}
+
+@keyframes fade-out {
+  from {
+    background: var(--seg-meta);
+    box-shadow: none;
+  }
+}
+
+.anatomy-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: grid;
+  gap: 1px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tip-name {
+  font-weight: 600;
+}
+
+.tip-size {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.anatomy-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.anatomy-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.anatomy-legend .swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.legend-name {
+  color: var(--fg-2);
+}
+
+.legend-size {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.anatomy-legend .is-removed .legend-name {
+  text-decoration: line-through;
+}
+
+.anatomy-compare {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.anatomy-compare .anatomy {
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.anatomy-compare .anatomy-head {
+  display: contents;
+}
+
+.anatomy-compare .anatomy-title {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.anatomy-compare .anatomy-frame {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.anatomy-compare .anatomy-total {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 7ch;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anatomy-seg.is-removed {
+    animation: none;
+  }
+}

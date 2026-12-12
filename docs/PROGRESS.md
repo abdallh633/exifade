@@ -131,3 +131,11 @@ One short section per finished step. Details are in `docs/build-log/reports/STEP
 - **Version 1.1.0.**
 - Tests: web 671/671, e2e 8/8, live smoke 2/2 on the real site, CLI 393/393. Lint, Prettier and ruff are clean. Live map: 8 real OSM tiles, 0 console errors.
 
+## Step 12 — Professional redesign, file anatomy view, guides ✅ (2026-12-09)
+- **Design spec first:** `docs/design/DESIGN.md` has the critique of v1.1.0, the spec (type scale, colour tokens, space, icons, voice, logo, components) and before/after screenshots (`docs/design/before/`, `after/`).
+- **New look:** tokens in `tokens.css`; Inter + JetBrains Mono self-hosted (88 KB woff2 in all); Lucide icons only (`src/ui/icons.js`, `layout.config.js`), no emoji (a test scans the pages and the UI strings); new logo, favicon, Apple touch icon and OG image (wordmark + headline + anatomy bars).
+- **File anatomy view:** `core/anatomy.js` (`buildAnatomy`, `blockSeverities`, `segmentWidths`) and `ui/anatomyBar.js`. On every result card, before/after in the cleaning result, and in "How it works" and two guides. Worker protocol version 2 (`core/protocol.js`) carries it.
+- **Pages:** multi-page Vite build. `layout.config.js` adds the top bar, footer, breadcrumbs, related guides and the call to action at build time; `seo.config.js` writes per-page meta and JSON-LD. 4 guides + guide index + a real 404 page (`appType: 'mpa'`), all in the sitemap.
+- **Version 1.2.0.**
+- Tests: web 714/714, e2e 29/29 (new: guides, 404, anatomy, axe in light and dark, no sideways scrolling), CLI 393/393. Lint, Prettier and ruff clean. Lighthouse locally: desktop 100 everywhere, mobile 99/100/100/100 (one cold run gave 94 performance).
+

@@ -13,7 +13,7 @@ test('1. the empty page loads with its CSP and has no serious accessibility issu
   page,
 }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'See what your photos secretly reveal.',
+    'See what your photos reveal. Remove it.',
   );
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
     'content',
@@ -24,12 +24,12 @@ test('1. the empty page loads with its CSP and has no serious accessibility issu
   await expectAccessible(page);
 });
 
-test('2. gps_full.jpg: CRITICAL → clean → verified → download → the download has no findings', async ({
+test('2. gps_full.jpg: Critical → clean → verified → download → the download has no findings', async ({
   page,
   guard,
 }) => {
   await addFiles(page, fixture('gps_full.jpg'));
-  await expect(card(page).locator('.risk-badge .risk-level')).toHaveText('CRITICAL');
+  await expect(card(page).locator('.risk-badge .risk-level')).toHaveText('Critical');
   await expectAccessible(page);
 
   await card(page).locator('.clean-button').click();
@@ -50,11 +50,11 @@ test('2. gps_full.jpg: CRITICAL → clean → verified → download → the down
 });
 
 test('3. the sample button analyses sample.jpg', async ({ page, guard }) => {
-  await page.getByRole('button', { name: 'No photo handy? Try a sample' }).click();
+  await page.getByRole('button', { name: 'Try a sample photo' }).click();
   await expect(card(page).locator('.card-title')).toHaveText('sample.jpg');
-  await expect(card(page).locator('.risk-badge .risk-level')).toHaveText('CRITICAL');
-  // The empty-state steps make way for the result.
-  await expect(page.locator('.empty-steps')).toBeHidden();
+  await expect(card(page).locator('.risk-badge .risk-level')).toHaveText('Critical');
+  // The empty-state note makes way for the result.
+  await expect(page.locator('.empty-note')).toBeHidden();
   guard.expectNoUploads();
 });
 
@@ -127,6 +127,8 @@ test('6. dark mode toggle, kept after a reload, and accessible in dark', async (
   await expectAccessible(page);
 
   await addFiles(page, fixture('gps_full.jpg'));
+  await expect(card(page).locator('.risk-badge .risk-level')).toHaveText('Critical');
+  await expectAccessible(page);
   await card(page).locator('.clean-button').click();
   await expect(card(page).locator('.verify-text')).toHaveText(/Verified clean/);
   await expectAccessible(page);
@@ -135,7 +137,7 @@ test('6. dark mode toggle, kept after a reload, and accessible in dark', async (
 test('7. a damaged JPEG is cleaned losslessly and verified', async ({ page }) => {
   await addFiles(page, fixture('truncated.jpg'));
   await card(page).locator('.clean-button').click();
-  await expect(card(page).locator('.method')).toHaveText(/Lossless \(file was damaged\)/);
+  await expect(card(page).locator('.method')).toHaveText(/Lossless, from a damaged file/);
   await expect(card(page).locator('.verify-text')).toHaveText(/Verified clean/);
 });
 
@@ -144,7 +146,7 @@ test('8. no-upload proof: upload, clean, download, sample and ZIP send nothing',
   guard,
 }) => {
   await addFiles(page, [fixture('gps_full.jpg'), fixture('with_iptc.jpg')]);
-  await page.getByRole('button', { name: 'No photo handy? Try a sample' }).click();
+  await page.getByRole('button', { name: 'Try a sample photo' }).click();
   await expect(page.locator('.card')).toHaveCount(3);
   await page.locator('.clean-all').click();
   await expect(page.locator('.verify-text')).toHaveCount(3);
@@ -155,10 +157,30 @@ test('8. no-upload proof: upload, clean, download, sample and ZIP send nothing',
   ]);
 
   guard.expectNoUploads();
-  // The only requests are the page's own files: HTML, scripts, styles, icons, the sample.
+  // The only requests are the page's own files: HTML, scripts, styles, fonts, icons, the sample.
   for (const { url } of guard.requests) {
     expect(new URL(url).pathname).toMatch(
-      /^\/(|assets\/[\w.-]+\.(js|css|png|svg)|favicon\.svg|theme-init\.js|sample\.jpg)$/,
+      /^\/(|assets\/[\w.-]+\.(js|css|png|svg|woff2)|favicon\.svg|theme-init\.js|sample\.jpg)$/,
     );
   }
+});
+
+test('9. file anatomy: in "How it works", on the result card and before/after on the clean result', async ({
+  page,
+}) => {
+  await expect(page.locator('#how-anatomy .anatomy-compare .anatomy')).toHaveCount(2);
+
+  await addFiles(page, fixture('gps_full.jpg'));
+  const bar = card(page).locator('.card-aside .anatomy');
+  await expect(bar).toBeVisible();
+  // The table behind the bar is there for screen readers, with the EXIF block in it.
+  await expect(bar.locator('table')).toContainText('EXIF');
+
+  // The tooltip follows keyboard focus.
+  await bar.locator('.anatomy-seg').first().focus();
+  await expect(bar.locator('.anatomy-tooltip')).toBeVisible();
+
+  await card(page).locator('.clean-button').click();
+  await expect(card(page).locator('.verify-text')).toHaveText(/Verified clean/);
+  await expect(card(page).locator('.clean-result .anatomy-compare .anatomy')).toHaveCount(2);
 });
