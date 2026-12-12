@@ -10,7 +10,7 @@
   <a href="https://github.com/abdallh633/exifade/actions/workflows/ci.yml"><img src="https://github.com/abdallh633/exifade/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://exifade.pages.dev/"><img src="https://img.shields.io/badge/live-exifade.pages.dev-0969da" alt="Live site: exifade.pages.dev"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Lighthouse-99%2B%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-brightgreen" alt="Lighthouse scores: 99 or more for performance, 100 for accessibility, best practices and SEO">
+  <img src="https://img.shields.io/badge/Lighthouse-100%20%C2%B7%20100%20%C2%B7%20100%20%C2%B7%20100-brightgreen" alt="Lighthouse scores: 100 for performance, accessibility, best practices and SEO">
   <img src="https://img.shields.io/badge/tracking-none-brightgreen" alt="No tracking">
 </p>
 

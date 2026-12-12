@@ -137,5 +137,5 @@ One short section per finished step. Details are in `docs/build-log/reports/STEP
 - **File anatomy view:** `core/anatomy.js` (`buildAnatomy`, `blockSeverities`, `segmentWidths`) and `ui/anatomyBar.js`. On every result card, before/after in the cleaning result, and in "How it works" and two guides. Worker protocol version 2 (`core/protocol.js`) carries it.
 - **Pages:** multi-page Vite build. `layout.config.js` adds the top bar, footer, breadcrumbs, related guides and the call to action at build time; `seo.config.js` writes per-page meta and JSON-LD. 4 guides + guide index + a real 404 page (`appType: 'mpa'`), all in the sitemap.
 - **Version 1.2.0.**
-- Tests: web 714/714, e2e 29/29 (new: guides, 404, anatomy, axe in light and dark, no sideways scrolling), CLI 393/393. Lint, Prettier and ruff clean. Lighthouse locally: desktop 100 everywhere, mobile 99/100/100/100 (one cold run gave 94 performance).
+- Tests: web 714/714, e2e 29/29 (new: guides, 404, anatomy, axe in light and dark, no sideways scrolling), CLI 393/393. Lint, Prettier and ruff clean. Lighthouse (PageSpeed, live): 100/100/100/100 on mobile and desktop. Deployed in CI run 48912719751; live smoke test passed.
 

@@ -3,7 +3,7 @@
 > Written by Claude Code at the end of the step. The user gives this file to the planning assistant to get the next step.
 
 ## 1. Status
-- Overall: ✅ Complete (one note on Lighthouse mobile in §5)
+- Overall: ✅ Complete (deployed as v1.2.0, live checks passed)
 - Date: 2026-12-09
 - Nothing is committed or pushed. The suggested commit message is in §11.
 
@@ -119,7 +119,7 @@
   - Tests in §5.
   - axe shows 0 serious/critical in light and dark on: home empty, results, cleaned, the guide index, all 4 guides and the 404 page.
   - The CSP guard runs on every e2e test.
-  - Lighthouse: see §5. Desktop is 100 everywhere. Mobile is 99/100/100/100, and one cold run gave 94 performance.
+  - Lighthouse: see §5. On the live site, PageSpeed gives 100 in all four categories, mobile and desktop.
 - [x] README screenshots and the OG image updated. `npm run screenshots`; the OG image was redesigned.
 - [x] Version 1.2.0 in web, CLI and CHANGELOG. CHANGELOG: "Changed: complete visual redesign; Added: file anatomy view, guides", with details.
 - [x] `docs/PROGRESS.md` updated, this report written. The design choices to review are in §8.
@@ -142,7 +142,16 @@
 | `/guides/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/guides/what-is-exif-data/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
-  Mobile LCP is 1.7–1.8 s, CLS 0. The 94 came from one 344 ms long task on the first run. It did not repeat, so I take it to be local CPU noise, not the page. Please confirm on the live site with <https://pagespeed.web.dev/>: enter `https://exifade.pages.dev/`, then check the Mobile and Desktop tabs.
+  Mobile LCP is 1.7–1.8 s, CLS 0. The 94 came from one 344 ms long task on the first run and did not repeat.
+
+- **Live check after deploy (2026-12-12), PageSpeed Insights on https://exifade.pages.dev/:**
+
+| Page | Mobile (perf / a11y / BP / SEO) | Desktop |
+|------|------|------|
+| `/` | 100 / 100 / 100 / 100 (LCP 0.9 s, TBT 0 ms, CLS 0) | 100 / 100 / 100 / 100 (LCP 0.2 s) |
+| `/guides/what-is-exif-data/` | 100 / 100 / 100 / 100 (LCP 0.9 s, TBT 0 ms, CLS 0) | 100 / 100 / 100 / 100 (LCP 0.2 s) |
+
+- **CI run 48912719751 (commit b38c018):** all jobs green (web, CLI, e2e, deploy, live smoke test including the new guides/404 test, redirect). The live site shows v1.2.0, all guides and `sitemap.xml` answer 200, and an unknown path answers 404 with the 404 page.
 
 ## 6. Deviations from the plan
 - **Removed blocks in the before bar:** they keep their severity colour as an outline on a light tint, instead of a plain grey outline. With grey, the "before" bar no longer showed which blocks were risky. DESIGN.md is updated to match.
@@ -187,8 +196,7 @@
 9. **404 page text:** "This page doesn't exist", with buttons to the tool and the guides.
 
 **Known issues**
-- Lighthouse mobile performance on the home page varied locally (94 once, then 99, 99). Check it on PageSpeed after deploy (§5).
-- The live guides/404 test only runs after the next deploy.
+- None left from the deploy: the live smoke test and PageSpeed (100 everywhere) passed after deploy (§5).
 - The README screenshots use the test photo; the fixture pixels still read "MetaScrub test" (kept on purpose).
 
 ## 9. Current project tree
